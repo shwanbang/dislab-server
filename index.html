@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DISLab Server</title>
+<link rel="icon" type="image/png" href="assets/logo-mark.png">
+
+<script>
+  // 저장된 테마 / 시스템 설정을 먼저 적용 (깜빡임 방지)
+  (function () {
+    try {
+      var t = localStorage.getItem('theme');
+      if (!t) t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=IBM+Plex+Sans+KR:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+<style>
+/* ================= 색상 토큰 ================= */
+:root {
+  --bg: #f4f5f6;
+  --surface: #ffffff;
+  --surface-2: #eef0f2;
+  --border: #dfe2e6;
+  --ink: #16181b;
+  --text: #3b4047;
+  --muted: #6b727b;
+  --soft: #a0a6ae;
+  --accent: #0e7c86;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(14, 124, 134, .10);
+  --warn: #b45309;
+  --warn-soft: rgba(180, 83, 9, .10);
+  --ok: #15803d;
+  --ok-soft: rgba(21, 128, 61, .10);
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, .10);
+  --code-bg: #16181b;
+  --code-ink: #e6e8eb;
+  --logo-filter: none;
+  --shadow: 0 1px 2px rgba(16, 18, 20, .04), 0 4px 16px rgba(16, 18, 20, .05);
+  --radius: 14px;
+}
+:root[data-theme="dark"] {
+  --bg: #0f1113;
+  --surface: #171a1d;
+  --surface-2: #1f2327;
+  --border: #2a2f35;
+  --ink: #f2f4f6;
+  --text: #c9ced4;
+  --muted: #8b939c;
+  --soft: #5f666e;
+  --accent: #3cc6cf;
+  --accent-ink: #0b1213;
+  --accent-soft: rgba(60, 198, 207, .12);
+  --warn: #f0a24a;
+  --warn-soft: rgba(240, 162, 74, .12);
+  --ok: #4ade80;
+  --ok-soft: rgba(74, 222, 128, .12);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, .14);
+  --code-bg: #0b0d0f;
+  --code-ink: #e6e8eb;
+  --logo-filter: invert(1);
+  --shadow: none;
+}
+.theme-anim, .theme-anim * { transition: background-color .25s, color .25s, border-color .25s !important; }
+
+/* ================= 기본 ================= */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: 'IBM Plex Sans KR', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+h1, h2, h3 { font-family: 'Montserrat', 'IBM Plex Sans KR', sans-serif; color: var(--ink); margin: 0; letter-spacing: -.01em; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, pre { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+:not(pre) > code { font-size: .86em; background: var(--surface-2); padding: .1em .35em; border-radius: 5px; color: var(--ink); }
+.wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+@media (min-width: 768px) { .wrap { padding: 0 28px; } }
+.logo-img { filter: var(--logo-filter); display: block; }
+
+/* ================= 헤더 ================= */
+header.top {
+  position: sticky; top: 0; z-index: 50;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: saturate(160%) blur(10px);
+  -webkit-backdrop-filter: saturate(160%) blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.top-inner { display: flex; align-items: center; gap: 20px; height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); }
+.brand:hover { text-decoration: none; }
+.brand img { height: 32px; width: auto; }
+.brand-name { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.15rem; letter-spacing: .02em; }
+.brand-tag {
+  font-family: 'Montserrat', sans-serif; font-size: .68rem; font-weight: 600; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted);
+  border-left: 1px solid var(--border); padding-left: 10px; margin-left: 2px;
+}
+nav.links { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+nav.links a {
+  color: var(--text); font-weight: 500; font-size: .92rem;
+  padding: 6px 12px; border-radius: 8px; white-space: nowrap;
+}
+nav.links a:hover { background: var(--surface-2); color: var(--ink); text-decoration: none; }
+nav.links a.active { color: var(--accent); background: var(--accent-soft); }
+.clock {
+  font-family: 'JetBrains Mono', monospace; font-size: .8rem; color: var(--muted);
+  border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; white-space: nowrap;
+}
+.clock b { color: var(--ink); font-weight: 500; }
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
+  background: transparent; color: var(--ink); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; font-size: .95rem;
+}
+.icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+.icon-btn .fa-moon { display: none; }
+:root[data-theme="dark"] .icon-btn .fa-sun { display: none; }
+:root[data-theme="dark"] .icon-btn .fa-moon { display: inline; }
+#menuBtn { display: none; }
+
+@media (max-width: 1079px) {
+  .brand-tag, .top-inner > .clock { display: none; }
+  #menuBtn { display: inline-flex; margin-left: auto; }
+  nav.links {
+    display: none; position: absolute; left: 0; right: 0; top: 64px;
+    flex-direction: column; align-items: stretch; gap: 2px;
+    background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 16px 16px;
+  }
+  nav.links.open { display: flex; }
+  nav.links a { padding: 10px 12px; }
+  nav.links .clock { display: block; text-align: center; margin-bottom: 6px; }
+}
+@media (min-width: 1080px) {
+  nav.links .clock { display: none; }
+  .top-inner > .clock { margin-left: 14px; }   /* 로고 바로 옆 */
+}
+
+/* ================= 히어로 ================= */
+.hero { padding-top: 48px; padding-bottom: 28px; }
+.eyebrow {
+  font-family: 'Montserrat', sans-serif; font-size: .72rem; font-weight: 700;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--accent);
+}
+.hero h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 800; margin-top: 6px; }
+.hero p { color: var(--muted); max-width: 640px; margin: 10px 0 0; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 28px; }
+.stat {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px 16px; box-shadow: var(--shadow);
+}
+.stat .n { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.6rem; color: var(--ink); line-height: 1.2; }
+.stat .l { font-size: .8rem; color: var(--muted); }
+@media (max-width: 640px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+/* ================= 레이아웃 ================= */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; padding-bottom: 24px; }
+@media (max-width: 999px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.section-title { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.section-title h2 { font-size: 1.05rem; font-weight: 700; }
+.section-title .line { flex: 1; height: 1px; background: var(--border); }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* ================= 서버 카드 ================= */
+.filter { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.chip {
+  font-size: .8rem; font-weight: 500; padding: 5px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+}
+.chip.on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.server-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }   /* auto-fit: 서버가 2대면 두 카드가 줄 전체를 나눠 씀 */
+.srv { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; position: relative; overflow: hidden; }
+.srv::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--status-color); }
+.srv-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.srv-no { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.5rem; color: var(--ink); line-height: 1; }
+.srv-no small { font-size: .7rem; font-weight: 600; color: var(--muted); letter-spacing: .1em; margin-right: 4px; }
+.badge {
+  font-size: .72rem; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+  color: var(--status-color); background: var(--status-soft); white-space: nowrap;
+}
+.gpus { display: flex; gap: 6px; flex-wrap: wrap; }
+.gpu {
+  font-family: 'JetBrains Mono', monospace; font-size: .78rem; padding: 2px 8px;
+  border-radius: 6px; background: var(--surface-2); color: var(--ink);
+}
+.period { font-size: .8rem; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.period b { color: var(--text); font-weight: 500; }
+.st-maintenance { --status-color: var(--warn); --status-soft: var(--warn-soft); }
+.st-available   { --status-color: var(--ok);   --status-soft: var(--ok-soft); }
+.st-inuse       { --status-color: var(--danger); --status-soft: var(--danger-soft); }
+.stat.st-inuse .n, .stat.st-available .n, .stat.st-maintenance .n { color: var(--status-color); }
+.chip.st-inuse.on { background: var(--danger); border-color: var(--danger); color: #fff; }
+.st-slurm       { --status-color: var(--accent); --status-soft: var(--accent-soft); }
+
+/* ================= Slurm 가이드 ================= */
+.slurm { margin-top: 28px; padding: 22px; }
+.slurm-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.slurm-head h3 { font-size: 1.05rem; }
+.slurm > p { color: var(--muted); margin: 0 0 16px; font-size: .92rem; }
+.tabs { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 3px; margin-bottom: 16px; }
+.tab {
+  border: 0; background: transparent; color: var(--muted); cursor: pointer;
+  font: 600 .85rem 'IBM Plex Sans KR', sans-serif; padding: 6px 14px; border-radius: 8px;
+}
+.tab.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; }
+.steps li { counter-increment: s; position: relative; padding-left: 36px; margin-bottom: 16px; }
+.steps li::before {
+  content: counter(s); position: absolute; left: 0; top: 0;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--accent-soft); color: var(--accent);
+  font: 700 .75rem 'Montserrat', sans-serif; display: flex; align-items: center; justify-content: center;
+}
+.code {
+  position: relative; background: var(--code-bg); color: var(--code-ink);
+  border-radius: 10px; padding: 12px 44px 12px 14px; margin: 8px 0 0;
+  font-size: .8rem; line-height: 1.55; white-space: pre-wrap; word-break: break-all;
+}
+.copy {
+  position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 7px;
+  border: 1px solid rgba(255,255,255,.15); background: transparent; color: #aab1b9; cursor: pointer;
+}
+.copy:hover { color: #fff; border-color: rgba(255,255,255,.35); }
+.hint { font-size: .82rem; color: var(--muted); }
+.panel[hidden] { display: none; }
+
+/* ================= 사이드바 (예약 폼) ================= */
+aside { position: sticky; top: 84px; display: flex; flex-direction: column; gap: 20px; }
+@media (max-width: 999px) { aside { position: static; } }
+.form-card { padding: 20px; }
+.form-card h3, .pending h3 { font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+.form-card h3 i, .pending h3 i { color: var(--accent); }
+.note {
+  font-size: .82rem; background: var(--accent-soft); color: var(--text);
+  border-radius: 10px; padding: 10px 12px; margin: 14px 0 16px;
+}
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: .82rem; font-weight: 600; color: var(--ink); margin-bottom: 5px; }
+.field label i { color: var(--soft); margin-left: 4px; cursor: help; }
+.field small { display: block; font-size: .75rem; color: var(--muted); margin-top: 4px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+input, select {
+  width: 100%; font: inherit; font-size: .9rem; color: var(--ink);
+  background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px;
+  appearance: none; -webkit-appearance: none;
+}
+select {
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 16px) 55%, calc(100% - 11px) 55%;
+  background-size: 5px 5px; background-repeat: no-repeat; padding-right: 30px;
+}
+select.empty { color: var(--soft); }
+select option { color: var(--ink); background: var(--surface); }
+input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+:root[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+  background: var(--ink); color: var(--surface); border: 0; border-radius: 10px;
+  padding: 11px 14px; font: 600 .9rem 'IBM Plex Sans KR', sans-serif; cursor: pointer; margin-top: 4px;
+}
+.btn:hover { opacity: .9; text-decoration: none; }
+
+.pending { padding: 20px; }
+/* Schedule 목록: 서버·GPU | 사용자·시간 | 버튼 — 세 칸 정렬 */
+.sched { margin-top: 10px; }
+.sched-group {
+  display: flex; justify-content: space-between; align-items: center;
+  font: 600 .7rem 'Montserrat', sans-serif; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted); padding: 10px 2px 6px; border-bottom: 1px solid var(--border);
+}
+.sched-group b { font-weight: 700; color: var(--ink); }
+.sched-row {
+  display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  padding: 9px 6px; border-bottom: 1px solid var(--border); font-size: .8rem;
+}
+.sched-row.mine { background: var(--accent-soft); border-radius: 8px; border-bottom-color: transparent; margin: 2px 0; }
+.sr-gpu { display: flex; flex-direction: column; font-family: 'JetBrains Mono', monospace; font-size: .74rem; line-height: 1.35; }
+.sr-gpu b { color: var(--ink); font-weight: 600; }
+.sr-gpu span { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sched-row.running .sr-gpu b { color: var(--danger); }
+.sr-main { min-width: 0; }
+.sr-user { color: var(--ink); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sr-user em { font-style: normal; font-size: .7rem; color: var(--accent); font-weight: 600; }
+.sr-time { color: var(--muted); font-size: .74rem; font-variant-numeric: tabular-nums; line-height: 1.4; }
+.sr-time span { white-space: nowrap; }
+.sr-h { font-size: .7rem; color: var(--muted); font-weight: 500; margin-left: 6px; font-family: 'JetBrains Mono', monospace; }
+.sr-btn {
+  border: 1px solid var(--danger); color: var(--danger); background: var(--surface); cursor: pointer;
+  font: 600 .72rem 'IBM Plex Sans KR', sans-serif; padding: 5px 9px; border-radius: 8px; white-space: nowrap;
+}
+.sr-btn:hover { background: var(--danger); color: #fff; }
+.sr-btn:disabled { opacity: .5; cursor: default; }
+.sched-empty { text-align: center; color: var(--soft); font-size: .84rem; padding: 18px 0 4px; }
+
+/* ================= 예약 방법 탭 ================= */
+[data-view][hidden] { display: none; }
+.guide { display: flex; flex-direction: column; gap: 20px; }
+.rule-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 900px) { .rule-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .rule-grid { grid-template-columns: 1fr; } }
+.rule { padding: 18px; }
+.rule > i {
+  width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--accent-soft); color: var(--accent); margin-bottom: 12px;
+}
+.rule h3 { font-size: .95rem; margin-bottom: 4px; }
+.rule p { margin: 0; font-size: .86rem; color: var(--muted); }
+.rule b { color: var(--ink); font-weight: 600; }
+.guide-card { padding: 24px; }
+.guide-card h2 { font-size: 1.05rem; margin-bottom: 18px; }
+.guide-card .steps li { margin-bottom: 20px; }
+.guide-card .steps li:last-child { margin-bottom: 0; }
+.guide-card .steps b { color: var(--ink); }
+.example {
+  margin-top: 8px; font-size: .86rem; background: var(--surface-2);
+  border-radius: 10px; padding: 10px 12px;
+}
+.ex-label {
+  font: 700 .66rem 'Montserrat', sans-serif; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--accent); margin-right: 8px;
+}
+.host-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.host-table th { text-align: left; font-weight: 600; color: var(--muted); font-size: .8rem; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+.host-table td { padding: 10px 6px; border-bottom: 1px solid var(--border); }
+.host-table tr:last-child td { border-bottom: 0; }
+.dos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.dos i { color: var(--ok); margin-right: 8px; }
+
+
+.srv-no small { font-size: .72rem; letter-spacing: .04em; }
+
+/* 로그인 / 예약 */
+.auth-area { display: flex; align-items: center; gap: 6px; }
+.auth-area[hidden] { display: none; }
+.user-chip { font-size: .84rem; color: var(--ink); font-weight: 500; white-space: nowrap; }
+.user-chip i { color: var(--muted); margin-right: 3px; }
+.text-btn {
+  border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer;
+  font: 500 .82rem 'IBM Plex Sans KR', sans-serif; padding: 7px 11px; border-radius: 10px; white-space: nowrap;
+}
+.text-btn:hover { border-color: var(--accent); color: var(--accent); }
+.text-btn.strong { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.text-btn.strong:hover { opacity: .9; color: var(--surface); }
+.btn[hidden] { display: none; }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.ghost { background: transparent; color: var(--muted); }
+.form-msg { font-size: .8rem; margin-top: 8px; min-height: 1em; }
+.form-msg.ok { color: var(--ok); }
+.form-msg.err { color: var(--danger); }
+.pill { font-size: .7rem; font-weight: 600; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+.pill-pending { color: var(--warn); background: var(--warn-soft); }
+.pill-approved { color: var(--ok); background: var(--ok-soft); }
+.link-btn { border: 0; background: none; color: var(--danger); font: inherit; font-size: .74rem; cursor: pointer; padding: 0 0 0 4px; }
+.link-btn:hover { text-decoration: underline; }
+.login-dialog {
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 26px; width: min(360px, calc(100vw - 32px));
+  background: var(--surface); color: var(--text); box-shadow: 0 20px 60px rgba(0,0,0,.25);
+}
+.login-dialog::backdrop { background: rgba(10, 12, 14, .45); backdrop-filter: blur(2px); }
+.login-head { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+.login-head img { height: 28px; }
+.login-head h2 { font-size: 1.05rem; }
+.login-dialog .btn + .btn { margin-top: 8px; }
+.login-hint { font-size: .76rem; color: var(--muted); text-align: center; margin: 12px 0 0; }
+@media (max-width: 1079px) { .user-chip { display: none; } }
+
+/* 예약 폼: 가장 빠른 시작 목록 */
+.form-hint { display: block; font-size: .74rem; color: var(--muted); margin: -6px 0 12px; }
+select:disabled { opacity: .55; }
+.start-preview { font-size: .82rem; border-radius: 10px; padding: 9px 12px; margin-bottom: 12px; }
+.start-preview[hidden] { display: none; }
+.start-preview.now { background: var(--ok-soft); color: var(--ok); }
+.start-preview.wait { background: var(--warn-soft); color: var(--warn); }
+.start-preview b { font-weight: 700; }
+.start-preview small { color: var(--muted); }
+.avail { margin-bottom: 14px; }
+.avail[hidden] { display: none; }
+.av-head { font-size: .72rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+.av-note { margin-top: 8px; font-size: .76rem; line-height: 1.45; color: var(--warn); background: var(--warn-soft); border-radius: 8px; padding: 7px 10px; }
+.av-note i { margin-right: 4px; }
+.av-cells { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.av {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface); border-radius: 9px; padding: 6px 9px; font: inherit;
+}
+.av span { font-size: .7rem; color: var(--muted); }
+.av b { font-size: .8rem; font-weight: 600; color: var(--warn); font-variant-numeric: tabular-nums; }
+.av.now b { color: var(--ok); }
+.av:hover { border-color: var(--accent); }
+.av.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.slot-list { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 14px; }
+.slot-list[hidden] { display: none; }
+.slot-head { font-size: .72rem; font-weight: 600; color: var(--muted); padding: 7px 10px; background: var(--surface-2); }
+.slot {
+  display: flex; justify-content: space-between; width: 100%; border: 0; border-top: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font: inherit; font-size: .8rem; padding: 7px 10px; cursor: pointer; text-align: left;
+}
+.slot:hover { background: var(--accent-soft); }
+.slot b { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.slot b.now { color: var(--ok); }
+.slot.gap { background: var(--ok-soft); border-top-style: dashed; }
+.slot.gap span { color: var(--muted); }
+.pill-running { color: var(--danger); background: var(--danger-soft); }
+.pill-scheduled { color: var(--accent); background: var(--accent-soft); }
+
+/* 서버 카드 → GPU 배정 현황 */
+.srv.clickable { cursor: pointer; transition: border-color .15s, transform .15s; }
+.srv.clickable:hover, .srv.clickable:focus-visible { border-color: var(--accent); outline: none; }
+.card-more { color: var(--accent); font-size: .78rem; font-weight: 500; margin-top: auto; }
+.gpu-dialog { width: min(920px, calc(100vw - 32px)); padding: 22px; }
+.gd-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.gd-head h2 { font-size: 1.15rem; }
+.gd-head h2 small { font-family: 'JetBrains Mono', monospace; font-size: .74rem; color: var(--muted); font-weight: 500; margin-left: 6px; }
+.gd-scroll { overflow-x: auto; }
+.gd-table { width: 100%; border-collapse: collapse; font-size: .82rem; min-width: 640px; }
+.gd-table th { text-align: left; font-weight: 600; color: var(--muted); font-size: .74rem; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.gd-table td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middle; white-space: nowrap; }
+.gd-table td small { display: block; color: var(--muted); font-size: .72rem; }
+.gd-table .gid { font-family: 'JetBrains Mono', monospace; color: var(--ink); font-weight: 500; }
+.gd-table .free { color: var(--ok); font-weight: 600; }
+.gd-table .muted { color: var(--soft); }
+.gd-table b { color: var(--ink); font-weight: 600; }
+.gd-table .util { font-family: 'JetBrains Mono', monospace; }
+.gd-table th.tl, .gd-table td.tl { width: 45%; min-width: 260px; }
+.tl-ticks { position: relative; height: 14px; }
+.tl-ticks span { position: absolute; transform: translateX(-2px); font-weight: 500; white-space: nowrap; }
+.tl-track { position: relative; height: 26px; background: var(--surface-2); border-radius: 7px; overflow: hidden; }
+/* 예정: 연한 바탕 + 같은 색 글씨 / 사용 중: 진한 바탕 + 흰 글씨 */
+.tl-bar {
+  position: absolute; top: 3px; bottom: 3px; border-radius: 5px;
+  background: color-mix(in srgb, var(--c) 22%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+  color: color-mix(in srgb, var(--c) 80%, var(--ink));
+  font-size: .68rem; font-weight: 600; line-height: 18px; padding: 0 6px;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: default; transition: filter .15s;
+}
+.tl-bar.run { background: var(--c); border-color: var(--c); color: #fff; }
+.tl-bar:hover { filter: brightness(1.08) saturate(1.1); }
+.tl-bar.mine { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 40%, #fff); }
+.tl-bar.mine:not(.run) { border-width: 2px; }
+.u-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 6px; vertical-align: 1px; }
+.gd-note { font-size: .74rem; color: var(--muted); margin: 10px 0 0; }
+
+/* 실시간 GPU 칸 */
+.gpu-live { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.gcell {
+  background: var(--surface-2); border-radius: 8px; padding: 6px 5px 7px; min-width: 0; overflow: hidden;
+  border: 1px solid transparent; font-family: 'JetBrains Mono', monospace; font-size: .7rem; cursor: default;
+}
+.gcell.busy { border-color: var(--danger); background: var(--danger-soft); }
+.gtop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 4px; color: var(--muted); margin-bottom: 5px; white-space: nowrap; }
+.gtop span:first-child { font-size: .62rem; color: var(--soft); }
+.gtop span:last-child { color: var(--ink); font-weight: 600; }
+.gbar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.gbar div { height: 100%; background: var(--accent); border-radius: 2px; }
+.gcell.busy .gbar div { background: var(--danger); }
+.live-meta { font-size: .74rem; }
+.live-meta .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); display: inline-block; }
+.live-off { color: var(--soft); }
+
+/* ================= Statistics 탭 ================= */
+.st-page { display: flex; flex-direction: column; gap: 18px; }
+.st-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 3px; }
+.seg button {
+  border: 0; background: none; padding: 6px 16px; border-radius: 8px; cursor: pointer;
+  font: 600 .84rem 'IBM Plex Sans KR', sans-serif; color: var(--muted);
+}
+.seg button.on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.st-asof { font-size: .78rem; color: var(--soft); }
+
+/* 요약 띠 (한 장짜리 카드를 칸으로 나눔) */
+.st-kpis {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.kpi { padding: 16px 18px; border-left: 1px solid var(--border); min-width: 0; }
+.kpi:first-child { border-left: 0; }
+.kpi .k { font-size: .76rem; color: var(--muted); display: flex; gap: 7px; align-items: center; }
+.kpi .k i { color: var(--accent); width: 14px; text-align: center; }
+.kpi .v { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.5rem; color: var(--ink); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.kpi .v small { font-size: .8rem; color: var(--muted); font-weight: 600; margin-left: 3px; }
+.kpi .s { font-size: .74rem; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 860px) {
+  .st-kpis { grid-template-columns: repeat(2, 1fr); }
+  .kpi { border-left: 0; border-top: 1px solid var(--border); }
+  .kpi:nth-child(-n+2) { border-top: 0; }
+  .kpi:nth-child(even) { border-left: 1px solid var(--border); }
+}
+
+/* 사용자 표 */
+.st-board { padding: 0; overflow: hidden; }
+.st-board-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.st-board-head h2 { font-size: 1rem; margin: 0; }
+.st-count { font-size: .8rem; color: var(--muted); font-weight: 500; margin-left: 4px; }
+.st-board-head input {
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  border-radius: 8px; padding: 6px 10px; font: inherit; font-size: .84rem; width: 180px;
+}
+.st-table-wrap { overflow-x: auto; }
+.st-table { width: 100%; border-collapse: collapse; font-size: .85rem; min-width: 860px; }
+.st-table th {
+  text-align: left; font-size: .72rem; font-weight: 600; color: var(--muted); padding: 9px 14px;
+  background: var(--surface-2); white-space: nowrap; cursor: pointer; user-select: none;
+}
+.st-table th:hover { color: var(--ink); }
+.st-table th .arr { opacity: .3; margin-left: 4px; font-size: .64rem; }
+.st-table th.sorted { color: var(--ink); }
+.st-table th.sorted .arr { opacity: 1; color: var(--accent); }
+.st-table .num { text-align: right; }
+.st-table td { padding: 10px 14px; border-top: 1px solid var(--border); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.st-table tbody tr:first-child td { border-top: 0; }
+.st-table tbody tr:hover td { background: var(--surface-2); }
+.st-rank { color: var(--soft); width: 36px; }
+.st-user { color: var(--ink); font-weight: 600; }
+.st-share { display: flex; align-items: center; gap: 10px; min-width: 190px; }
+.st-share .bar { flex: 1; height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+.st-share .bar div { height: 100%; border-radius: 0 3px 3px 0; }
+.st-share b { min-width: 62px; text-align: right; font-weight: 600; color: var(--ink); }
+.st-share small { min-width: 34px; text-align: right; color: var(--muted); }
+.st-tag { display: inline-flex; align-items: center; gap: 5px; font-size: .76rem; padding: 2px 9px; border-radius: 999px; }
+.st-tag.run { color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.st-tag.next { color: var(--warn); background: var(--warn-soft); }
+.st-tag.pen { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.st-none { color: var(--soft); }
+.st-empty { padding: 30px 18px; text-align: center; color: var(--soft); font-size: .88rem; }
+
+/* ================= GPU Live 탭 ================= */
+.lv-page { display: flex; flex-direction: column; gap: 16px; }
+.lv-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.lv-summary { display: flex; gap: 8px; flex-wrap: wrap; }
+.lv-pill {
+  display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px; border-radius: 10px;
+  background: var(--surface); border: 1px solid var(--border); font-size: .8rem; color: var(--muted);
+}
+.lv-pill b { font-family: 'Montserrat', sans-serif; font-size: .98rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.lv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+@media (max-width: 980px) { .lv-grid { grid-template-columns: 1fr; } }
+.lv-srv { padding: 0; overflow: hidden; }
+.lv-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.lv-head h2 { font-size: 1.05rem; margin: 0; }
+.lv-head h2 small { font-family: 'JetBrains Mono', monospace; font-size: .74rem; color: var(--muted); font-weight: 500; margin-left: 6px; }
+.lv-upd { font-size: .76rem; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+.lv-upd .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+.lv-upd.off .dot { background: var(--soft); }
+.lv-rows { display: flex; flex-direction: column; }
+.lv-gpu { display: grid; grid-template-columns: 34px 1fr 1fr; gap: 4px 14px; padding: 10px 18px; border-top: 1px solid var(--border); align-items: center; }
+.lv-gpu:first-child { border-top: 0; }
+.lv-gpu.idle .lv-meter b { color: var(--muted); }
+.lv-idx {
+  grid-row: span 2; align-self: start; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center;
+  font-family: 'JetBrains Mono', monospace; font-size: .82rem; font-weight: 600; background: var(--surface-2); color: var(--muted);
+}
+.lv-gpu.busy .lv-idx { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+.lv-meter { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.lv-meter .track { flex: 1; height: 8px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+.lv-meter .track div { height: 100%; border-radius: 0 4px 4px 0; }
+.lv-meter.util .track div { background: var(--accent); }
+.lv-meter.mem .track div { background: var(--ink); opacity: .55; }
+.lv-meter b { font-size: .78rem; font-weight: 600; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; min-width: 38px; text-align: right; }
+.lv-meter.mem b { min-width: 84px; }
+.lv-meta { grid-column: 2 / 4; display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; font-size: .76rem; color: var(--muted); }
+.lv-meta .sep { color: var(--border); }
+.lv-who { display: inline-flex; align-items: center; gap: 4px; }
+.lv-who code { font-size: .74rem; background: var(--surface-2); padding: 1px 6px; border-radius: 5px; color: var(--text); }
+.lv-res { margin-left: auto; display: inline-flex; align-items: center; color: var(--text); }
+.lv-res small { color: var(--soft); font-size: .7rem; margin-right: 6px; }
+.lv-flag { font-size: .72rem; font-weight: 600; color: var(--warn); background: var(--warn-soft); padding: 2px 8px; border-radius: 999px; }
+.lv-empty { padding: 26px 18px; text-align: center; color: var(--soft); font-size: .86rem; line-height: 1.6; }
+.lv-legend { display: flex; gap: 8px 18px; flex-wrap: wrap; font-size: .76rem; color: var(--muted); margin: 0; }
+.lv-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.lv-sw { width: 14px; height: 6px; border-radius: 3px; display: inline-block; }
+.lv-sw.util { background: var(--accent); }
+.lv-sw.mem { background: var(--ink); opacity: .55; }
+
+.viz-tip {
+  position: fixed; z-index: 100; pointer-events: none; opacity: 0; transition: opacity .1s;
+  background: var(--ink); color: var(--surface); font-size: .76rem; line-height: 1.45;
+  padding: 7px 10px; border-radius: 8px; max-width: 240px;
+}
+.viz-tip.show { opacity: 1; }
+@media (max-width: 1079px) { .top-inner { gap: 8px; } }
+
+/* ================= 푸터 ================= */
+footer {
+  margin-top: 48px; border-top: 1px solid var(--border); background: var(--surface);
+  padding: 36px 0 28px; font-size: .88rem; color: var(--muted);
+}
+.foot { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 28px; }
+.foot img { height: 56px; width: auto; margin-bottom: 12px; }
+.foot h4 { font-family: 'Montserrat', sans-serif; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); margin: 0 0 10px; }
+.foot a { color: var(--muted); display: block; margin-bottom: 4px; }
+.foot a:hover { color: var(--accent); text-decoration: none; }
+.copyline { border-top: 1px solid var(--border); margin-top: 24px; padding-top: 16px; font-size: .8rem; }
+@media (max-width: 720px) { .foot { grid-template-columns: 1fr; gap: 20px; } }
+
+/* 툴팁 */
+[data-tip] { position: relative; }
+[data-tip]:hover::after {
+  content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%);
+  background: var(--ink); color: var(--surface); font: 400 .72rem 'IBM Plex Sans KR', sans-serif;
+  padding: 5px 8px; border-radius: 6px; white-space: nowrap; z-index: 10;
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="#servers">
+      <img class="logo-img" src="assets/logo-mark.png" alt="DISLab logo">
+      <span class="brand-name">DISLab</span>
+      <span class="brand-tag">Server</span>
+    </a>
+    <span class="clock">KST <b class="js-time">--:--:--</b></span>
+    <nav class="links" id="links">
+      <span class="clock">KST <b class="js-time">--:--:--</b></span>
+      <a href="#" data-link="rules" data-i18n="nav.rules"></a>
+      <a href="#live" data-view-link="live" data-i18n="nav.gpuLive"></a>
+      <a href="#servers" data-view-link="servers" data-i18n="nav.servers"></a>
+      <a href="#stats" data-view-link="stats" data-i18n="nav.stats"></a>
+    </nav>
+    <button class="icon-btn" id="menuBtn" data-i18n-aria="aria.menu"><i class="fa-solid fa-bars"></i></button>
+    <div id="authArea" class="auth-area" hidden></div>
+    <button class="icon-btn" id="themeBtn" data-i18n-aria="aria.theme">
+      <i class="fa-solid fa-sun"></i><i class="fa-solid fa-moon"></i>
+    </button>
+  </div>
+</header>
+
+<main>
+<div data-view="servers">
+  <section class="hero wrap">
+    <h1 data-i18n="hero.title"></h1>
+    <p data-i18n="hero.desc"></p>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <div class="wrap layout">
+    <!-- 서버 상태 -->
+    <section>
+      <div class="section-title"><h2 data-i18n="status.title"></h2><span class="line"></span></div>
+      <div class="filter" id="filter">
+        <button class="chip on" data-f="all" data-i18n="filter.all"></button>
+        <button class="chip" data-f="available" data-i18n="st.available"></button>
+        <button class="chip st-inuse" data-f="inuse" data-i18n="st.inuse"></button>
+        <button class="chip" data-f="maintenance" data-i18n="st.maintenance"></button>
+        <button class="chip" data-f="slurm" data-i18n="st.slurm"></button>
+      </div>
+      <div class="server-grid" id="serverGrid"></div>
+
+      <!-- Slurm 가이드 -->
+      <div class="card slurm" id="slurm">
+        <div class="slurm-head">
+          <h3><i class="fa-solid fa-network-wired" style="color:var(--accent)"></i>&nbsp; <span data-i18n="slurm.title"></span></h3>
+          <span class="badge st-slurm" id="slurmServers"></span>
+        </div>
+        <p data-i18n="slurm.desc"></p>
+        <div class="tabs" role="tablist">
+          <button class="tab on" data-tab="interactive" role="tab">Interactive · salloc</button>
+          <button class="tab" data-tab="batch" role="tab">Batch · sbatch</button>
+        </div>
+
+        <div class="panel" data-panel="interactive">
+          <ol class="steps">
+            <li><span data-i18n="slurm.i1"></span>
+              <pre class="code"><code>ssh {user}@{SLURM_HOST}</code></pre></li>
+            <li><span data-i18n="slurm.i2"></span>
+              <pre class="code"><code>salloc --no-shell -p {PARTITION} --gres=gpu:N --begin=YYYY-MM-DDTHH:MM:SS --time=HH:MM:SS</code></pre>
+              <div class="hint" style="margin-top:6px" data-i18n="slurm.i2hint"></div></li>
+            <li><span data-i18n="slurm.i3"></span>
+              <pre class="code"><code>squeue --me --start</code></pre></li>
+            <li><span data-i18n="slurm.i4"></span>
+              <pre class="code"><code>srun --jobid=&lt;jobid&gt; &lt;your command&gt;</code></pre></li>
+          </ol>
+        </div>
+
+        <div class="panel" data-panel="batch" hidden>
+          <ol class="steps">
+            <li><span data-i18n="slurm.b1"></span>
+<pre class="code"><code>#!/bin/bash
+#SBATCH --job-name=my-run
+#SBATCH --partition={PARTITION}
+#SBATCH --gres=gpu:1
+#SBATCH --time=08:00:00
+#SBATCH --output=slurm-%x-%j.out
+#SBATCH --error=slurm-%x-%j.err
+
+&lt;your command&gt;</code></pre></li>
+            <li><span data-i18n="slurm.b2"></span>
+              <pre class="code"><code>sbatch job.sh</code></pre></li>
+          </ol>
+        </div>
+
+        <div class="hint"><i class="fa-regular fa-clock"></i> <span data-i18n="slurm.time"></span></div>
+      </div>
+    </section>
+
+    <!-- 예약 폼 + 대기 요청 -->
+    <aside>
+      <div class="card form-card">
+        <h3><i class="fa-regular fa-calendar-plus"></i> <span data-i18n="form.title"></span></h3>
+        <form id="resForm" novalidate>
+          <div class="field">
+            <label for="server" data-i18n="form.server"></label>
+            <select id="server" class="empty" required></select>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="gpuCount" data-i18n="form.gpuCount"></label>
+              <select id="gpuCount" required></select>
+            </div>
+            <div class="field">
+              <label for="hours" data-i18n="form.hours"></label>
+              <input id="hours" type="number" min="1" max="96" step="1" inputmode="numeric" required>
+            </div>
+          </div>
+          <small class="form-hint" id="limitHint"></small>
+          <div class="start-preview" id="startPreview" hidden></div>
+          <div class="avail" id="availGrid" hidden></div>
+          <a class="btn" href="#" data-link="reserve" id="resLink"><span data-i18n="form.go"></span> <i class="fa-solid fa-arrow-right"></i></a>
+          <button class="btn" type="submit" id="resSubmit" hidden></button>
+          <div class="form-msg" id="formMsg" role="status"></div>
+        </form>
+      </div>
+
+      <div class="card pending">
+        <h3><i class="fa-regular fa-hourglass-half"></i> <span data-i18n="pending.title"></span></h3>
+        <div class="sched" id="schedList"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- ===================== 예약 방법 탭 (문구는 아래 I18N의 guide.* 에서 수정) ===================== -->
+<!-- ===================== Statistics 탭 (DB 예약으로 계산) ===================== -->
+<div data-view="stats" hidden>
+  <section class="hero wrap">
+    <h1 data-i18n="stats.title"></h1>
+    <p data-i18n="stats.desc"></p>
+  </section>
+
+  <div class="wrap st-page">
+    <div class="st-bar">
+      <div class="seg" id="stPeriod">
+        <button type="button" data-p="month" class="on">This month</button>
+        <button type="button" data-p="all">All time</button>
+      </div>
+      <span class="st-asof" id="stAsOf"></span>
+    </div>
+
+    <div class="st-kpis" id="stKpis"></div>
+
+    <div class="card st-board">
+      <div class="st-board-head">
+        <h2>Users <small class="st-count" id="stCount"></small></h2>
+        <input id="stSearch" type="search" placeholder="Search user" aria-label="Search user">
+      </div>
+      <div class="st-table-wrap" id="stTable"></div>
+    </div>
+  </div>
+</div>
+<!-- ===================== GPU Live 탭 ===================== -->
+<div data-view="live" hidden>
+  <section class="hero wrap">
+    <h1>GPU Live</h1>
+    <p>What each GPU is doing right now on both lab servers, sent by the servers every minute, next to who has it reserved.</p>
+  </section>
+  <div class="wrap lv-page">
+    <div class="lv-bar">
+      <div class="lv-summary" id="lvSummary"></div>
+      <button class="text-btn" type="button" id="lvRefresh"><i class="fa-solid fa-rotate"></i> Refresh</button>
+    </div>
+    <div class="lv-grid" id="lvGrid"></div>
+    <p class="lv-legend">
+      <span><i class="lv-sw util"></i>GPU utilization</span>
+      <span><i class="lv-sw mem"></i>Memory used</span>
+      <span><span class="lv-flag">Not reserved</span> in use without a reservation</span>
+    </p>
+  </div>
+</div>
+</main>
+<div class="viz-tip" id="vizTip" role="tooltip"></div>
+
+<!-- 서버 카드를 누르면 뜨는 GPU 배정 현황 -->
+<dialog id="gpuDialog" class="login-dialog gpu-dialog">
+  <div class="gd-head">
+    <h2 id="gdTitle"></h2>
+    <button class="icon-btn" type="button" id="gdClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div id="gdBody"></div>
+</dialog>
+
+<!-- 로그인 창 -->
+<dialog id="loginDialog" class="login-dialog">
+  <form id="loginForm" method="dialog">
+    <div class="login-head">
+      <img class="logo-img" src="assets/logo-mark.png" alt="">
+      <h2 data-i18n="auth.title"></h2>
+    </div>
+    <div class="field">
+      <label for="loginId" data-i18n="auth.id"></label>
+      <input id="loginId" autocomplete="username" required>
+    </div>
+    <div class="field">
+      <label for="loginPw" data-i18n="auth.password"></label>
+      <input id="loginPw" type="password" autocomplete="current-password" required>
+    </div>
+    <div class="form-msg err" id="loginMsg" role="alert"></div>
+    <button class="btn" type="submit" id="loginSubmit" data-i18n="auth.login"></button>
+    <button class="btn ghost" type="button" id="loginCancel" data-i18n="auth.cancel"></button>
+    <p class="login-hint" data-i18n="auth.hint"></p>
+  </form>
+</dialog>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <img class="logo-img" src="assets/logo-full.png" alt="DISLab — Data Intelligence System Lab">
+        <div id="labAddress"></div>
+      </div>
+      <div>
+        <h4 data-i18n="foot.links"></h4>
+        <div id="labLinks"></div>
+      </div>
+      <div>
+        <h4 data-i18n="foot.contact"></h4>
+        <div id="labContact"></div>
+      </div>
+    </div>
+    <div class="copyline">&copy; <span id="year"></span> DISLab · Data Intelligence System Lab</div>
+  </div>
+</footer>
+
+<script>
+/* =====================================================================
+   ▼ 여기만 고치면 됩니다 ▼
+   ===================================================================== */
+
+// 연구실 정보 (빈 값은 화면에서 숨겨집니다)
+const LAB = {
+  address: ["KAIST, E2-2", "291 Daehak-ro, Yuseong-gu", "Daejeon 34141, South Korea"],
+  links: [
+    { label: "Official Website", icon: "fa-solid fa-globe",  url: "https://disl-lab.github.io/" },
+    { label: "GitHub",           icon: "fa-brands fa-github", url: "https://github.com/DISL-Lab" },
+  ],
+  contact: { name: "Seunghwan Bang", email: "sh.bang@kaist.ac.kr" },
+};
+
+// 외부 페이지 링크 ("" 이면 링크 숨김)
+const LINKS = {
+  policy:  "https://docs.google.com/document/d/1U2e4OKSZtpgG-yycyiRZWTrKIH_yyPr0bAMub-xnYzQ/edit?tab=t.gfu6pqxvb4z7#heading=h.oj75jg4y77rr",   // Server Policy (Reservation 안내 문구)
+  reserve: "",   // 실제 예약 시스템 주소
+  rules:   "https://docs.google.com/document/d/1U2e4OKSZtpgG-yycyiRZWTrKIH_yyPr0bAMub-xnYzQ/edit?usp=sharing",   // 연구실 서버 규칙 (Google Docs)
+  stats:   "",
+};
+
+// Slurm 접속 정보
+const SLURM = { host: "srv09.example.com", partition: "srv09" };
+
+// 서버 IP를 카드에 보여줄지 여부 (github.io는 누구나 볼 수 있으니 주의)
+const SHOW_HOST = true;
+
+// 서버 목록 — status: "available"(사용 가능) | "inuse"(사용 중) | "maintenance"(점검 중) | "slurm"
+//   사용 중일 때: status: "inuse", until: "YYYY-MM-DD HH:MM" (선택, 사용 종료 예정 시각)
+//   일부 GPU만 쓰는 중이면: inuseGpus: 2  (그 서버에서 사용 중인 GPU 장수, 나머지는 Available로 계산)
+//   상단 숫자(Available / In use / Maintenance)는 모두 GPU 장수 기준입니다.
+//   점검 중일 때: status: "maintenance", from: "YYYY-MM-DD HH:MM", to: "YYYY-MM-DD HH:MM"
+//   note: { ko: "...", en: "..." } 를 넣으면 카드에 메모가 표시됩니다.
+const SERVERS = [
+  { no: 1, gpus: [{ model: "L40S",         count: 8 }], host: "143.248.92.14", status: "available" },
+  { no: 2, gpus: [{ model: "RTX PRO 6000", count: 4 }], host: "143.248.92.81", status: "available" },
+];
+
+// 대기 중 요청 — { user, server, start, end, gpu }
+const PENDING = [];
+
+
+// 로그인 + 예약 (설치 방법: supabase/README.md). url을 비워두면 꺼지고 예약 폼은 안내용으로만 보입니다.
+//   anonKey는 공개용 키라 페이지에 넣어도 됩니다 (권한은 DB 규칙으로 제한됨). service_role 키는 절대 넣지 마세요.
+const SUPABASE = {
+  url: "https://iaaaoouaqqrlqzfznqxa.supabase.co",   // Project URL (끝에 /rest/v1/ 붙이지 않기)
+  anonKey: "sb_publishable_e0pIZdm7bgf25VhSeU7ing_waLiFeOM",             // Project API keys → anon public
+  idDomain: "dislab.local" // 로그인 ID 뒤에 붙는 도메인. Supabase 사용자 이메일 = <ID>@dislab.local
+};
+
+// GPU Live (설치 방법: monitor/README.md)
+//   각 GPU 서버의 collect.py가 1분마다 Supabase gpu_status 테이블에 상태를 올리고, 페이지는 그걸 읽습니다.
+//   주소 끝에 ?monitor=sample 을 붙이면 monitor/sample/의 예시 데이터로 화면을 볼 수 있습니다.
+const MONITOR = {
+  refreshSeconds: 30,              // 페이지가 상태를 다시 읽는 간격
+  staleMinutes: 5,                 // 이보다 오래 갱신이 없으면 "No signal"로 표시
+};
+
+// 화면 문구 (한국어 / 영어)
+const I18N = {
+  ko: {
+    "nav.servers": "서버", "nav.guide": "예약 방법", "nav.rules": "규칙", "nav.stats": "통계", "nav.gpuLive": "GPU 현황",
+    "aria.menu": "메뉴 열기", "aria.theme": "다크 모드 전환", "copy": "복사",
+
+    "hero.title": "GPU 서버 예약",
+    "hero.desc": "현재 GPU 상황과 예약 페이지입니다. 자세한 사항은 <a href=\"#\" data-link=\"policy\">Server Policy</a>를 참고하세요.",
+    "stat.servers": "전체 서버", "stat.gpus": "전체 GPU",
+
+    "status.title": "서버 상태", "filter.all": "전체",
+    "st.available": "사용 가능", "st.inuse": "사용 중", "st.maintenance": "점검 중", "st.slurm": "Slurm",
+    "srv.until": "까지 사용 중", "srv.busy": "현재 사용 중", "srv.free": "GPU 사용 가능",
+    "live.updated": "업데이트", "live.ago": "전", "live.now": "방금", "live.noSignal": "신호 없음",
+    "live.util": "사용률", "live.mem": "메모리", "live.idle": "유휴",
+    "srv.ready": "예약 가능", "srv.slurmLink": "터미널에서 예약", "srv.none": "해당하는 서버가 없습니다.",
+
+    "slurm.title": "Slurm 사용법",
+    "slurm.desc": "Slurm으로 관리되는 서버는 예약 폼 대신 터미널에서 예약합니다.",
+    "slurm.i1": "노드에 접속합니다.",
+    "slurm.i2": "시간 구간을 정해 GPU <code>N</code>개를 예약합니다. <code>--no-shell</code>을 쓰면 바로 반환되고 예약은 큐에 유지됩니다.",
+    "slurm.i2hint": "<code>--begin</code>을 빼면 자원이 나는 즉시 시작합니다.",
+    "slurm.i3": "Job ID와 예정 시작 시각을 확인합니다.",
+    "slurm.i4": "예약 안에서 명령을 실행합니다.",
+    "slurm.b1": "작업 스크립트를 만듭니다 (예: <code>job.sh</code>).",
+    "slurm.b2": "스크립트를 제출합니다. 같은 폴더에 <code>slurm-&lt;job-name&gt;-&lt;jobid&gt;.out</code>과 <code>.err</code>가 생깁니다.",
+    "slurm.time": "<code>--time</code> 기본값은 <b>8시간</b>, 최대 <b>3일</b>입니다. 2시간 이하 작업은 <code>--qos=debug</code>를 붙이면 우선순위가 올라갑니다.",
+
+    "form.title": "예약", "form.note": "이 페이지는 안내용입니다. 실제 예약은 예약 시스템에서 진행하세요.",
+    "form.server": "서버", "form.select": "서버 선택", "form.maint": "점검 중",
+    "form.start": "시작일", "form.startTip": "선택한 날 11:00 시작",
+    "form.end": "종료일", "form.endTip": "다음 날 11:00 종료",
+    "form.gpuCount": "GPU 개수", "form.hours": "사용 시간",
+    "form.maxHours": "GPU {g}장이면 최대 {h}시간 · 한 요청당 96 GPU·시간",
+    "form.earliest": "가장 빠른 시작 · 누르면 채워짐", "form.now": "지금",
+    "form.startsNow": "지금 신청하면 <b>바로 시작</b>", "form.availTitle": "GPU 장수별 시작 가능 시각", "form.startsAt": "<b>{t}</b>에 시작 (약 {h}시간 뒤)",
+    "form.scheduled": "확정: Server {s} · GPU {ids} · {start} → {end}",
+    "form.errLimit": "한 요청은 96 GPU·시간까지입니다 (1×96h, 2×48h, 3×32h, 4×24h).",
+    "sched.start": "시작", "sched.end": "종료", "sched.time": "시간", "sched.running": "사용 중", "sched.upcoming": "예정", "sched.you": "나", "req.running": "사용 중", "req.scheduled": "예정",
+    "req.release": "반납", "req.confirmRelease": "지금 GPU를 반납할까요? 예약이 바로 끝납니다.",
+    "card.more": "GPU 배정 현황",
+    "gpu.now": "지금", "gpu.next": "다음", "gpu.free": "비어 있음", "gpu.until": "~",
+    "gpu.note": "시간은 한국 시간이며, 타임라인은 앞으로 72시간입니다.", "form.hint": "시작일 11:00 → 종료일 다음 날 11:00",
+    "form.go": "예약 시스템으로 이동",
+
+    "auth.login": "로그인", "auth.logout": "로그아웃", "auth.cancel": "취소",
+    "auth.title": "로그인 후 예약", "auth.id": "아이디", "auth.password": "비밀번호",
+    "auth.failed": "아이디 또는 비밀번호가 맞지 않습니다.", "auth.error": "로그인 실패:", "auth.hint": "계정은 서버 관리자가 만들어 드립니다.",
+    "form.noteOut": "예약하려면 로그인하세요.",
+    "form.noteIn": "<b>{u}</b>(으)로 로그인됨. 새 신청은 승인 전까지 <b>대기</b> 상태입니다.",
+    "form.submit": "예약", "form.loginToReserve": "로그인하고 예약",
+    "form.sent": "신청되었습니다.", "form.errFields": "모든 항목을 입력하세요.",
+    "form.errOrder": "종료일은 시작일과 같거나 그 이후여야 합니다.", "form.errPast": "시작일이 지났습니다.",
+    "form.errGpus": "이 서버의 GPU는 {n}장입니다.", "form.errHours": "사용 시간은 1 이상의 정수로 입력하세요.", "form.errMaint": "점검 중인 서버입니다.",
+    "pending.status": "상태", "pending.hours": "시간", "pending.requested": "신청 시각", "req.pending": "대기", "req.approved": "승인",
+    "req.cancel": "취소", "req.confirmCancel": "이 예약을 취소할까요?",
+    "pending.title": "예약 현황", "pending.user": "사용자", "pending.server": "서버", "pending.period": "기간",
+    "pending.empty": "예정된 예약이 없습니다.",
+
+    "guide.title": "예약 방법",
+    "guide.desc": "예약은 자동으로 잡힙니다. GPU가 비는 가장 빠른 시각으로 배정되고 바로 확정됩니다.",
+    "guide.r1t": "96 GPU·시간", "guide.r1": "한 요청은 <b>GPU 장수 × 시간 ≤ 96</b> (1×96h, 2×48h, 3×32h, 4×24h).",
+    "guide.r2t": "서버마다 진행 1 + 대기 1", "guide.r2": "서버마다 <b>사용 중 1건</b>과 <b>대기 1건</b>까지 가질 수 있습니다. 다른 서버는 동시에 쓸 수 있습니다.",
+    "guide.r3t": "점검 중 서버", "guide.r3": "<b>점검 중</b>으로 표시된 서버는 예약할 수 없습니다.",
+    "guide.r4t": "시작 후 반납 불가", "guide.r4": "취소는 예약이 <b>시작되기 전</b>에만 됩니다. 시작되면 종료 시각까지 그 GPU는 내 몫이니 필요한 시간만 예약하세요.",
+    "guide.stepsTitle": "예약 순서",
+    "guide.s1t": "서버 상태 확인", "guide.s1": "<a href=\"#servers\">서버</a> 탭에서 사용 가능한 서버와 GPU 종류를 확인합니다.",
+    "guide.s2t": "예약 신청", "guide.s2": "로그인한 뒤 서버, GPU 장수, 시간을 고릅니다. 폼 아래 목록에 장수별 가장 빠른 시작 시각이 나옵니다.",
+    "guide.exLabel": "예시", "guide.ex": "Server <b>2</b>, GPU <b>2</b>장, <b>48</b>시간 → GPU 2장이 48시간 연속으로 비는 가장 빠른 시각에 배정",
+    "guide.s3t": "예약 확인", "guide.s3": "예약은 바로 확정됩니다. <a href=\"#servers\">예약 현황</a> 표에서 시작 시각과 배정된 <b>GPU 번호</b>를 확인하세요. 서버 카드를 누르면 GPU별 현황이 보입니다.",
+    "guide.s4t": "서버 접속", "guide.s4": "SSH로 서버에 접속한 뒤, 사용 중인 GPU를 확인합니다.",
+    "guide.s5t": "예약한 GPU만 사용", "guide.s5": "배정받은 GPU 번호만 <code>CUDA_VISIBLE_DEVICES</code>로 지정해서 씁니다 (예: GPU 0, 1번을 배정받은 경우).",
+    "guide.s6t": "사용 종료", "guide.s6": "예약이 끝나기 전에 작업을 정리하고 프로세스를 모두 종료합니다.",
+    "guide.hostTitle": "서버 접속 정보", "guide.address": "주소", "guide.askAdmin": "관리자에게 문의",
+    "guide.dosTitle": "지켜주세요",
+    "guide.do1": "예약하지 않은 GPU에서 작업을 돌리지 않습니다.",
+    "guide.do2": "예약 시간이 끝나면 실행 중인 프로세스를 종료합니다.",
+    "guide.do3": "큰 데이터는 정해진 경로에 두고, 다 쓴 파일은 정리합니다.",
+    "guide.do4": "문제가 생기면 서버 관리자에게 바로 알려주세요.",
+
+    "foot.links": "링크", "foot.contact": "연락처",
+
+    "stats.title": "통계",
+    "stats.desc": "연구실 GPU 서버의 예약 기록입니다. GPU-일 기준으로 셉니다 (GPU 1장을 하루 예약 = 1 GPU-일).",
+  },
+  en: {
+    "nav.servers": "Reservation", "nav.guide": "How to Reserve", "nav.rules": "Lab Rules", "nav.stats": "Statistics", "nav.gpuLive": "GPU Live",
+    "aria.menu": "Open menu", "aria.theme": "Toggle dark mode", "copy": "Copy",
+
+    "hero.title": "GPU Server Reservation",
+    "hero.desc": "Current GPU status and reservations. For details, see <a href=\"#\" data-link=\"policy\">Server Policy</a>.",
+    "stat.servers": "Servers", "stat.gpus": "Total GPUs",
+
+    "status.title": "Server Status", "filter.all": "All",
+    "st.available": "Available", "st.inuse": "In use", "st.maintenance": "Maintenance", "st.slurm": "Slurm",
+    "srv.until": "In use until", "srv.busy": "Currently in use", "srv.free": "GPUs available",
+    "live.updated": "Updated", "live.ago": "ago", "live.now": "just now", "live.noSignal": "No signal",
+    "live.util": "Util", "live.mem": "Mem", "live.idle": "Idle",
+    "srv.ready": "Open for reservation", "srv.slurmLink": "Reserve from terminal", "srv.none": "No servers match this filter.",
+
+    "slurm.title": "Using Slurm",
+    "slurm.desc": "Servers managed by Slurm are reserved from the terminal instead of the reservation form.",
+    "slurm.i1": "Log in to the node:",
+    "slurm.i2": "Reserve <code>N</code> GPU(s) for a time window. <code>--no-shell</code> returns immediately and holds the allocation in the queue:",
+    "slurm.i2hint": "Omit <code>--begin</code> to start as soon as resources are available.",
+    "slurm.i3": "Check your job ID and scheduled start time:",
+    "slurm.i4": "Launch a command inside the reservation:",
+    "slurm.b1": "Create a job script (e.g. <code>job.sh</code>):",
+    "slurm.b2": "Submit the script. It writes <code>slurm-&lt;job-name&gt;-&lt;jobid&gt;.out</code> and <code>.err</code> next to it:",
+    "slurm.time": "<code>--time</code> defaults to <b>8h</b>, capped at <b>3 days</b>. Add <code>--qos=debug</code> for jobs ≤ <b>2h</b> with boosted priority.",
+
+    "form.title": "Reservation", "form.note": "This page is for reference only. Make actual reservations in the reservation system.",
+    "form.server": "Server", "form.select": "Select a server", "form.maint": "maintenance",
+    "form.start": "Start", "form.startTip": "Starts at 11:00 on this date",
+    "form.end": "End", "form.endTip": "Ends at 11:00 the next day",
+    "form.gpuCount": "Number of GPUs", "form.hours": "Hours",
+    "form.maxHours": "Up to {h} h with {g} GPU(s) · 96 GPU-hours per request",
+    "form.earliest": "Earliest start · click to fill in", "form.now": "Now",
+    "form.startsNow": "Starts <b>now</b> if you reserve", "form.availTitle": "Free on this server · by number of GPUs", "form.startsAt": "Starts <b>{t}</b> (in about {h} h)",
+    "form.scheduled": "Scheduled: Server {s} · GPU {ids} · {start} → {end}",
+    "form.errLimit": "Limit is 96 GPU-hours per request (1×96h, 2×48h, 3×32h, 4×24h).",
+    "sched.start": "Start", "sched.end": "End", "sched.time": "Time", "sched.running": "Running now", "sched.upcoming": "Upcoming", "sched.you": "you", "req.running": "Running", "req.scheduled": "Scheduled",
+    "req.release": "Release", "req.confirmRelease": "Release your GPUs now? Your reservation ends immediately.",
+    "card.more": "GPU allocation",
+    "gpu.now": "Now", "gpu.next": "Next", "gpu.free": "Free", "gpu.until": "until",
+    "gpu.note": "Times are KST. The timeline shows the next 72 hours.", "form.hint": "Start date 11:00 → day after end date 11:00",
+    "form.go": "Go to reservation system",
+
+    "auth.login": "Log in", "auth.logout": "Log out", "auth.cancel": "Cancel",
+    "auth.title": "Log in to reserve", "auth.id": "ID", "auth.password": "Password",
+    "auth.failed": "Incorrect ID or password.", "auth.error": "Login failed:", "auth.hint": "Accounts are created by the server admin.",
+    "form.noteOut": "Log in to make a reservation.",
+    "form.noteIn": "Signed in as <b>{u}</b>. New requests stay <b>pending</b> until approved.",
+    "form.submit": "Reserve", "form.loginToReserve": "Log in to reserve",
+    "form.sent": "Request submitted.", "form.errFields": "Fill in every field.",
+    "form.errOrder": "End date must be on or after the start date.", "form.errPast": "Start date is in the past.",
+    "form.errGpus": "This server has {n} GPUs.", "form.errHours": "Enter hours as a whole number (1 or more).", "form.errMaint": "This server is under maintenance.",
+    "pending.status": "Status", "pending.hours": "Hours", "pending.requested": "Requested", "req.pending": "Pending", "req.approved": "Approved",
+    "req.cancel": "Cancel", "req.confirmCancel": "Cancel this reservation? It hasn't started yet, so it will be removed.",
+    "pending.title": "Schedule", "pending.user": "User", "pending.server": "Server", "pending.period": "Period",
+    "pending.empty": "No upcoming reservations.",
+
+    "guide.title": "How to Reserve",
+    "guide.desc": "Reservations are scheduled automatically: you get the earliest time your GPUs are free, and it is confirmed right away.",
+    "guide.r1t": "96 GPU-hours", "guide.r1": "Each request: <b>GPUs × hours ≤ 96</b> (1×96h, 2×48h, 3×32h, 4×24h).",
+    "guide.r2t": "1 running + 1 waiting per server", "guide.r2": "On each server you can hold <b>one running</b> and <b>one upcoming</b> reservation. You can use different servers at the same time.",
+    "guide.r3t": "Maintenance", "guide.r3": "Servers marked <b>Maintenance</b> cannot be reserved.",
+    "guide.r4t": "No release after start", "guide.r4": "You can cancel only <b>before</b> your reservation starts. Once it starts, the GPUs are yours until the end time, so reserve only the hours you need.",
+    "guide.stepsTitle": "Steps",
+    "guide.s1t": "Check server status", "guide.s1": "See which servers and GPU types are available on the <a href=\"#servers\">Servers</a> tab.",
+    "guide.s2t": "Submit a reservation", "guide.s2": "Log in, choose a server, the number of GPUs and hours. The list under the form shows the earliest start for each GPU count.",
+    "guide.exLabel": "Example", "guide.ex": "Server <b>2</b>, <b>2</b> GPUs, <b>48</b> hours → scheduled at the earliest time 2 GPUs are free for 48 hours",
+    "guide.s3t": "Check your schedule", "guide.s3": "Your reservation is confirmed immediately. The <a href=\"#servers\">Schedule</a> table shows its start time and the <b>GPU numbers</b> assigned to you. Click a server card to see every GPU.",
+    "guide.s4t": "Connect to the server", "guide.s4": "Log in over SSH and check which GPUs are in use.",
+    "guide.s5t": "Use only your GPUs", "guide.s5": "Use only your assigned GPU numbers with <code>CUDA_VISIBLE_DEVICES</code> (e.g. if you were assigned GPU 0 and 1).",
+    "guide.s6t": "Finish up", "guide.s6": "Wrap up and stop all your processes before your reservation ends.",
+    "guide.hostTitle": "Server Access", "guide.address": "Address", "guide.askAdmin": "Ask the admin",
+    "guide.dosTitle": "Please Follow",
+    "guide.do1": "Do not run jobs on GPUs you have not reserved.",
+    "guide.do2": "Stop your running processes when your reservation ends.",
+    "guide.do3": "Keep large data in the designated paths and clean up files you no longer need.",
+    "guide.do4": "Report any problems to the server admin right away.",
+
+    "foot.links": "Links", "foot.contact": "Contact",
+
+    "stats.title": "Statistics",
+    "stats.desc": "GPU usage from the reservation system, counted in GPU-hours (1 GPU for 1 hour = 1 GPU-hour).",
+  },
+};
+
+/* =====================================================================
+   ▲ 여기까지 ▲
+   ===================================================================== */
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const pad = n => String(n).padStart(2, "0");
+
+// 페이지 언어: "en" 고정 (한국어로 바꾸려면 "ko")
+let lang = "en";
+let currentFilter = "all";
+const t = key => (I18N[lang] && I18N[lang][key]) ?? I18N.ko[key] ?? key;
+const pick = v => (v && typeof v === "object") ? (v[lang] ?? v.ko ?? "") : (v ?? "");
+
+/* ---------- 실시간 GPU 상태 (monitor/collect.py가 올린 status.json) ---------- */
+const LIVE = {};   // 서버 번호 → { data, at } 또는 { error: true }
+
+const liveSample = () => new URLSearchParams(location.search).get("monitor") === "sample";
+
+// 최근에 갱신된 실시간 데이터가 있으면 반환 (오래됐거나 없으면 null)
+function liveFor(s) {
+  const l = LIVE[s.no];
+  if (!l || l.error) return null;
+  return Date.now() - l.at <= MONITOR.staleMinutes * 60000 ? l.data : null;
+}
+
+async function fetchLive() {
+  if (liveSample()) {
+    await Promise.all(SERVERS.map(async s => {
+      try {
+        const res = await fetch(`monitor/sample/server-${s.no}.json`, { cache: "no-store" });
+        if (!res.ok) throw new Error(res.status);
+        LIVE[s.no] = { data: await res.json(), at: Date.now() - 40000 };
+      } catch (e) { LIVE[s.no] = { error: true }; }
+    }));
+  } else if (sb) {
+    const { data, error } = await sb.from("gpu_status").select("server,data,updated_at");
+    if (error) { console.warn("gpu_status:", error.message); LIVE_READY = "error"; }
+    else {
+      LIVE_READY = true;
+      (data || []).forEach(r => LIVE[r.server] = { data: r.data, at: Date.parse(r.updated_at) });
+    }
+  } else return;
+  renderStats();
+  renderServers();
+  renderLive();
+}
+let LIVE_READY = false;   // true: gpu_status를 읽음 / "error": 테이블이 없거나 못 읽음
+
+function ago(ms) {
+  const m = Math.round((Date.now() - ms) / 60000);
+  if (m < 1) return t("live.now");
+  if (m < 60) return `${m} min ${t("live.ago")}`;
+  if (m < 48 * 60) return `${Math.round(m / 60)} h ${t("live.ago")}`;
+  return `${Math.round(m / 1440)} d ${t("live.ago")}`;
+}
+
+// 지금 예약으로 배정돼 있는 GPU 번호들 (DB 연결 시)
+const isRunning = r => Date.parse(r.start_at) <= Date.now() && Date.parse(r.end_at) > Date.now();
+function allocatedNow(s) {
+  const ids = new Set();
+  DB_ROWS.filter(r => r.server === s.no && isRunning(r)).forEach(r => r.gpu_ids.forEach(i => ids.add(i)));
+  return ids;
+}
+
+// 화면에 쓸 상태: 점검/Slurm은 설정값 → 예약 DB가 있으면 배정 기준 → 실시간 모니터링 → 설정값
+function statusOf(s) {
+  if (s.status === "maintenance" || s.status === "slurm") return s.status;
+  if (sb) return allocatedNow(s).size >= gpuCounts(s).total ? "inuse" : "available";
+  const live = liveFor(s);
+  if (live && live.gpus.length) return live.gpus.every(g => g.inUse) ? "inuse" : "available";
+  return s.status;
+}
+
+// 서버 하나의 GPU 장수를 상태별로 나눔
+function gpuCounts(s) {
+  const total = s.gpus.reduce((a, g) => a + (g.count || 0), 0);
+  if (s.status === "maintenance") return { total, available: 0, inuse: 0, maintenance: total };
+  const live = liveFor(s);
+  const inuseRaw = sb ? allocatedNow(s).size
+                 : live ? live.gpus.filter(g => g.inUse).length
+                 : (s.inuseGpus ?? (s.status === "inuse" ? total : 0));
+  const inuse = Math.min(total, inuseRaw);
+  return { total, available: total - inuse, inuse, maintenance: 0 };
+}
+
+function liveBlock(s) {
+  const l = LIVE[s.no];
+  if (!l || s.status === "maintenance" || s.status === "slurm") return "";
+  const live = liveFor(s);
+  if (!live) {
+    return `<div class="period live-off"><i class="fa-solid fa-signal"></i> ${t("live.noSignal")}${l.at ? ` · ${t("live.updated")} ${ago(l.at)}` : ""}</div>`;
+  }
+  const gb = v => v == null ? "–" : (v / 1024).toFixed(1);
+  return `
+    <div class="gpu-live">${live.gpus.map(g => {
+      const mem = g.memTotal ? Math.round((g.memUsed || 0) / g.memTotal * 100) : 0;
+      const tip = `<b>GPU ${g.index}</b> · ${esc(g.name)}<br>${t("live.util")} ${g.util ?? "–"}% · ${t("live.mem")} ${gb(g.memUsed)}/${gb(g.memTotal)} GB`
+                + `${g.temp != null ? ` · ${g.temp}°C` : ""}<br>${g.inUse ? t("st.inuse") : t("live.idle")}`;
+      return `
+        <div class="gcell ${g.inUse ? "busy" : ""}" data-tip-html="${esc(tip)}">
+          <div class="gtop"><span>#${g.index}</span><span>${g.util ?? "–"}%</span></div>
+          <div class="gbar"><div style="width:${mem}%"></div></div>
+        </div>`;
+    }).join("")}</div>
+    <div class="period live-meta"><span class="dot"></span> ${t("live.updated")} ${ago(l.at)}</div>`;
+}
+
+// 2026-11-26 20:40:01 KST (초까지)
+const kstFull = ms => new Date(ms).toLocaleString("sv-SE", { timeZone: "Asia/Seoul", hour12: false }) + " KST";
+
+// GPU Live 탭: 두 서버를 나란히, GPU마다 사용률·메모리·온도·프로세스 계정·예약자
+function renderLive() {
+  const grid = $("#lvGrid");
+  if (!grid) return;
+  const gb = v => v == null ? "–" : (v / 1024).toFixed(1);
+  const sample = liveSample();
+  let busy = 0, total = 0, utilSum = 0, utilN = 0;
+
+  grid.innerHTML = SERVERS.map(s => {
+    const l = LIVE[s.no], live = liveFor(s);
+    const head = `<div class="lv-head">
+        <h2>Server ${s.no}<small>${esc(s.gpus.map(g => `${g.model} × ${g.count}`).join(", "))}</small></h2>
+        ${live ? `<span class="lv-upd" title="${ago(l.at)}"><i class="dot"></i>Updated ${kstFull(l.at)}</span>`
+               : `<span class="lv-upd off"><i class="dot"></i>${l?.at ? `No signal · last ${kstFull(l.at)}` : "No signal"}</span>`}
+      </div>`;
+    if (s.status === "maintenance") return `<div class="card lv-srv">${head}<div class="lv-empty">Under maintenance.</div></div>`;
+    if (!live) {
+      const why = !sb && !sample ? "The reservation database is not connected."
+        : LIVE_READY === "error" ? "GPU Live is not set up in the database yet (run <code>supabase/gpu_live.sql</code>)."
+        : `No update from this server in the last ${MONITOR.staleMinutes} minutes. Check that <code>collect.py</code> is running on it.`;
+      return `<div class="card lv-srv">${head}<div class="lv-empty">${why}</div></div>`;
+    }
+    const resNow = new Map();   // GPU 번호 → 지금 예약자
+    DB_ROWS.filter(r => r.server === s.no && isRunning(r)).forEach(r => r.gpu_ids.forEach(i => resNow.set(i, r)));
+    const rows = live.gpus.map(g => {
+      total++; if (g.inUse) busy++;
+      if (g.util != null) { utilSum += g.util; utilN++; }
+      const memPct = g.memTotal ? Math.min(100, (g.memUsed || 0) / g.memTotal * 100) : 0;
+      const r = resNow.get(g.index);
+      const users = (g.users || []).map(u => `<code>${esc(u)}</code>`).join(" ");
+      const res = r ? `<span class="lv-res" data-tip-html="${esc(`Reserved by <b>${esc(r.username)}</b><br>until ${kstStamp(r.end_at)}`)}"><small>Reserved</small>${userDot(r.username)}${esc(r.username)}</span>`
+        : g.inUse && sb ? `<span class="lv-res"><span class="lv-flag">Not reserved</span></span>` : "";
+      const meta = [
+        g.temp != null ? `${Math.round(g.temp)}°C` : null,
+        g.power != null ? `${Math.round(g.power)} W` : null,
+        g.inUse ? (users ? `<span class="lv-who"><i class="fa-regular fa-user"></i>${users}</span>` : `${g.procs || 0} process${g.procs === 1 ? "" : "es"}`) : "idle",
+      ].filter(Boolean).join(`<span class="sep">·</span>`);
+      return `<div class="lv-gpu ${g.inUse ? "busy" : "idle"}">
+          <div class="lv-idx">${g.index}</div>
+          <div class="lv-meter util" data-tip-html="${esc(`GPU ${g.index} · ${esc(g.name || "")}<br>Utilization ${g.util ?? "–"}%`)}">
+            <div class="track"><div style="width:${g.util || 0}%"></div></div><b>${g.util ?? "–"}%</b></div>
+          <div class="lv-meter mem" data-tip-html="${esc(`Memory ${gb(g.memUsed)} / ${gb(g.memTotal)} GB`)}">
+            <div class="track"><div style="width:${memPct}%"></div></div><b>${gb(g.memUsed)} / ${gb(g.memTotal)} GB</b></div>
+          <div class="lv-meta">${meta}${res}</div>
+        </div>`;
+    }).join("");
+    return `<div class="card lv-srv">${head}<div class="lv-rows">${rows}</div></div>`;
+  }).join("");
+
+  $("#lvSummary").innerHTML = total
+    ? `<span class="lv-pill"><b>${busy}</b> / ${total} GPUs busy</span>
+       <span class="lv-pill"><b>${total - busy}</b> idle</span>
+       <span class="lv-pill">avg util <b>${utilN ? Math.round(utilSum / utilN) : 0}%</b></span>`
+    : "";
+}
+
+function renderStats() {
+  const sum = key => SERVERS.reduce((a, s) => a + gpuCounts(s)[key], 0);
+  const items = [
+    [sum("total"), t("stat.gpus"), ""],
+    [sum("available"), t("st.available"), "st-available"],
+    [sum("inuse"), t("st.inuse"), "st-inuse"],
+    [sum("maintenance"), t("st.maintenance"), "st-maintenance"],
+  ];
+  $("#stats").innerHTML = items.map(([n, l, cls]) => `<div class="stat ${cls}"><div class="n">${n}</div><div class="l">${esc(l)}</div></div>`).join("");
+}
+
+function fmt(dt) {
+  const [d, tm] = (dt || "").split(" ");
+  return `<b>${esc(d)}</b>${tm ? ` ${esc(tm)}` : ""}`;
+}
+
+function renderServers() {
+  $("#serverGrid").innerHTML = SERVERS
+    .filter(s => currentFilter === "all" || statusOf(s) === currentFilter)
+    .map(s => {
+      const st = statusOf(s);
+      let detail = "";
+      if (s.status === "maintenance") detail = `<div class="period"><i class="fa-solid fa-screwdriver-wrench"></i> ${fmt(s.from)} <i class="fa-solid fa-arrow-right"></i> ${fmt(s.to)}</div>`;
+      else if (sb || liveFor(s)) detail = "";
+      else if (s.status === "inuse") detail = s.until
+        ? `<div class="period"><i class="fa-solid fa-hourglass-half"></i> ${lang === "en" ? `${t("srv.until")} ${fmt(s.until)}` : `${fmt(s.until)} ${t("srv.until")}`}</div>`
+        : `<div class="period">${esc(pick(s.note) || t("srv.busy"))}</div>`;
+      else if (s.status === "slurm") detail = `<div class="period"><a href="#slurm">${t("srv.slurmLink")} <i class="fa-solid fa-arrow-down"></i></a></div>`;
+      else detail = `<div class="period">${esc(pick(s.note) || t("srv.ready"))}</div>`;
+      return `
+        <article class="card srv st-${st}${sb ? " clickable" : ""}" data-server="${s.no}"${sb ? ` tabindex="0" role="button"` : ""}>
+          <div class="srv-head">
+            <div class="srv-no"><small>Server</small>${s.no}</div>
+            <span class="badge">${t("st." + st)}</span>
+          </div>
+          <div class="gpus">${s.gpus.map(g => `<span class="gpu">${esc(g.model)} × ${esc(g.count)}</span>`).join("")}</div>
+          ${SHOW_HOST && s.host ? `<div class="period"><i class="fa-solid fa-server"></i> <code>${esc(s.host)}</code></div>` : ""}
+          ${s.status !== "maintenance" && s.status !== "slurm" ? (c => `<div class="period"><i class="fa-solid fa-microchip"></i> <b>${c.available}</b> / ${c.total} ${t("srv.free")}</div>`)(gpuCounts(s)) : ""}
+          ${liveBlock(s)}
+          ${detail}
+          ${sb && s.status !== "slurm" ? `<div class="period card-more">${t("card.more")} <i class="fa-solid fa-chevron-right"></i></div>` : ""}
+        </article>`;
+    }).join("") || `<div class="hint">${t("srv.none")}</div>`;
+}
+
+// 신청 시각 → "11/24 14:05" (한국 시간)
+function kstStamp(iso) {
+  if (!iso) return "";
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).formatToParts(new Date(iso)).map(x => [x.type, x.value]));
+  return `${p.month}/${p.day} ${p.hour}:${p.minute}`;
+}
+
+// 시작 시각 표시: 이미 시작했거나 1분 안이면 "Now", 아니면 "Thu 11/26 14:00"
+function startLabel(iso) {
+  const ms = Date.parse(iso);
+  if (ms <= Date.now() + 60000) return t("form.now");
+  const wd = new Date(ms).toLocaleDateString("en-US", { timeZone: "Asia/Seoul", weekday: "short" });
+  return `${wd} ${kstStamp(iso)}`;
+}
+const gpuIdLabel = arr => "#" + arr.join(",");
+
+function renderFormOptions() {
+  const sel = $("#server");
+  const keep = sel.value;
+  sel.innerHTML = `<option value="">${esc(t("form.select"))}</option>`;
+  SERVERS.filter(s => s.status !== "slurm").forEach(s => {
+    const o = document.createElement("option");
+    o.value = s.no;
+    o.textContent = `Server ${s.no} · ${s.gpus.map(g => `${g.model} × ${g.count}`).join(", ")}${s.status === "maintenance" ? ` (${t("form.maint")})` : ""}`;
+    sel.appendChild(o);
+  });
+  sel.value = keep;
+}
+
+function renderPending() {
+  const sel = $("#server").value;
+  const now = Date.now();
+  // DB가 연결돼 있으면 사용 중/예정 예약, 아니면 설정의 PENDING
+  const rows = (sb
+    ? DB_ROWS.filter(r => Date.parse(r.end_at) > now)
+        .map(r => ({ id: r.id, user: r.username, server: r.server, ids: gpuIdLabel(r.gpu_ids),
+                     startMs: Date.parse(r.start_at), start: startLabel(r.start_at), end: kstStamp(r.end_at),
+                     hours: Math.round((Date.parse(r.end_at) - Date.parse(r.start_at)) / 3600000),
+                     running: isRunning(r), mine: !!(user && r.user_id === user.id) }))
+    : PENDING.map(p => ({ ...p, ids: "", startMs: 0, running: false, mine: false })))
+    .filter(p => !sel || String(p.server) === sel)          // 폼에서 고른 서버의 예약만
+    .sort((a, b) => a.startMs - b.startMs || a.server - b.server);
+
+  const row = p => `
+    <div class="sched-row${p.mine ? " mine" : ""}${p.running ? " running" : ""}">
+      <div class="sr-gpu"><b>S${esc(p.server)}</b><span>${esc(p.ids)}</span></div>
+      <div class="sr-main">
+        <div class="sr-user">${esc(p.user)}${p.mine ? ` <em>${t("sched.you")}</em>` : ""}${p.hours ? `<span class="sr-h">${p.hours}h</span>` : ""}</div>
+        <div class="sr-time"><span>${esc(p.start ?? "")}</span> <span>→ ${esc(p.end ?? "")}</span></div>
+      </div>
+      <div class="sr-act">${p.mine && !p.running
+        ? `<button class="sr-btn" type="button" data-cancel="${esc(p.id)}" data-running="false">
+             <i class="fa-solid fa-xmark"></i> ${t("req.cancel")}</button>`
+        : ""}</div>
+    </div>`;
+  const group = (key, list) => list.length
+    ? `<div class="sched-group"><span>${t(key)}</span><b>${list.length}</b></div>${list.map(row).join("")}` : "";
+  const running = rows.filter(p => p.running), upcoming = rows.filter(p => !p.running);
+  $("#schedList").innerHTML = rows.length
+    ? group("sched.running", running) + group("sched.upcoming", upcoming)
+    : `<div class="sched-empty">${t("pending.empty")}</div>`;
+}
+
+/* ---------- Statistics (DB 예약으로 계산) ---------- */
+let statsPeriod = "month";                 // "month" | "all"
+let statsSort = { key: "used", dir: -1 };
+let statsQuery = "";
+const HOUR = 3600000;
+const num = n => (Math.round(n * 10) / 10).toLocaleString("en-US");
+
+function monthStartKST() {
+  const ym = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }).slice(0, 7);
+  return Date.parse(`${ym}-01T00:00:00+09:00`);
+}
+// [a, b) 구간에서 실제로 쓴 GPU-시간 (지금까지만, 조기 반납 반영)
+function usedHours(r, a, b) {
+  const s = Math.max(Date.parse(r.start_at), a), e = Math.min(Date.parse(r.end_at), b, Date.now());
+  return e > s ? r.gpus * (e - s) / HOUR : 0;
+}
+
+function renderUsage() {
+  if (!$("#stKpis")) return;
+  const now = Date.now(), rows = statsRows();
+  const first = rows.length ? Math.min(...rows.map(r => Date.parse(r.start_at))) : now;
+  const a = statsPeriod === "month" ? monthStartKST() : Math.min(first, now);
+  document.querySelectorAll("#stPeriod button").forEach(b => b.classList.toggle("on", b.dataset.p === statsPeriod));
+  $("#stAsOf").textContent = (statsPeriod === "month"
+    ? new Date().toLocaleDateString("en-US", { timeZone: "Asia/Seoul", month: "long", year: "numeric" })
+    : rows.length ? `Since ${new Date(first).toLocaleDateString("en-US", { timeZone: "Asia/Seoul", month: "short", day: "numeric", year: "numeric" })}` : "All time")
+    + ` · updated ${kstStamp(new Date(now).toISOString())}`;
+
+  if (!sb) {
+    const msg = `<div class="st-empty">Statistics appear once the reservation database is connected.</div>`;
+    $("#stKpis").innerHTML = msg; $("#stTable").innerHTML = "";
+    return;
+  }
+
+  if (!HIST_AT) {
+    const msg = `<div class="st-empty">Loading…</div>`;
+    $("#stKpis").innerHTML = msg; $("#stTable").innerHTML = "";
+    return;
+  }
+  const span = Math.max(0, now - a) / HOUR;
+  const totalGpus = SERVERS.reduce((x, s) => x + gpuCounts(s).total, 0);
+  const totalUsed = rows.reduce((x, r) => x + usedHours(r, a, now), 0);
+  const started = rows.filter(r => { const t0 = Date.parse(r.start_at); return t0 >= a && t0 <= now; });
+  const running = rows.filter(isRunning);
+  const upcoming = rows.filter(r => Date.parse(r.start_at) > now).sort((x, y) => Date.parse(x.start_at) - Date.parse(y.start_at));
+  const activeUsers = new Set(rows.filter(r => usedHours(r, a, now) > 0).map(r => r.username)).size;
+  const util = totalGpus && span ? totalUsed / (totalGpus * span) * 100 : 0;
+
+  const kpis = [
+    ["fa-solid fa-microchip", "GPU-hours used", num(totalUsed), "h", `${Math.round(util)}% of capacity`],
+    ["fa-regular fa-calendar-check", "Reservations", started.length, "", "started in this period"],
+    ["fa-solid fa-users", "Active users", activeUsers, MEMBERS.length ? `/ ${MEMBERS.length}` : "", "used at least one GPU"],
+    ["fa-solid fa-bolt", "GPUs in use now", running.reduce((x, r) => x + r.gpus, 0), `/ ${totalGpus}`, `${running.length} running`],
+    ["fa-regular fa-hourglass-half", "Upcoming", upcoming.length, "", upcoming.length ? `next: ${startLabel(upcoming[0].start_at)}` : "nothing scheduled"],
+  ];
+  $("#stKpis").innerHTML = kpis.map(([ic, k, v, unit, sub]) => `
+    <div class="kpi"><div class="k"><i class="${ic}"></i>${esc(k)}</div>
+      <div class="v">${v}${unit ? `<small>${esc(unit)}</small>` : ""}</div>
+      <div class="s">${esc(sub)}</div></div>`).join("");
+
+  // 사용자별
+  const users = new Map();
+  const U = name => users.get(name) || users.set(name, { user: name, used: 0, res: 0, all: 0, run: null, next: null, pen: 0, penList: [] }).get(name);
+  MEMBERS.forEach(name => U(name));
+  PENALTIES.forEach(p => { const u = U(p.username); u.pen += p.points || 0; u.penList.push(p); });
+  rows.forEach(r => {
+    const u = U(r.username), t0 = Date.parse(r.start_at);
+    u.used += usedHours(r, a, now);
+    u.all += usedHours(r, 0, now);
+    if (t0 >= a && t0 <= now) u.res++;
+    if (isRunning(r)) u.run = r;
+    if (t0 > now && (!u.next || t0 < Date.parse(u.next.start_at))) u.next = r;
+  });
+  let list = [...users.values()];
+  const maxUsed = Math.max(...list.map(u => u.used), 0);
+  const sumUsed = list.reduce((x, u) => x + u.used, 0);
+
+  const cols = [
+    { k: "rank", label: "#", sort: false },
+    { k: "user", label: "User" },
+    { k: "used", label: statsPeriod === "month" ? "GPU-hours this month" : "GPU-hours" },
+    { k: "res", label: "Reservations", num: true },
+    ...(statsPeriod === "month" ? [{ k: "all", label: "All-time GPU-h", num: true }] : []),
+    { k: "run", label: "Now" },
+    { k: "next", label: "Next" },
+    { k: "pen", label: "Penalty", num: true },
+  ];
+  const val = (u, k) => k === "user" ? u.user.toLowerCase()
+    : k === "run" ? (u.run ? u.run.gpus : -1)
+    : k === "next" ? (u.next ? Date.parse(u.next.start_at) : Infinity)
+    : u[k];
+  const { key, dir } = statsSort;
+  list.sort((x, y) => { const p = val(x, key), q = val(y, key);
+    return (p < q ? -1 : p > q ? 1 : 0) * dir || y.used - x.used || x.user.localeCompare(y.user); });
+  // 순위는 GPU-시간 기준으로 고정
+  const rankOf = new Map([...list].sort((x, y) => y.used - x.used).map((u, i) => [u.user, u.used > 0 ? i + 1 : null]));
+  if (statsQuery) list = list.filter(u => u.user.toLowerCase().includes(statsQuery));
+
+  $("#stCount").textContent = users.size ? `${users.size}` : "";
+  if (!users.size) { $("#stTable").innerHTML = `<div class="st-empty">No reservations yet.</div>`; return; }
+  const head = cols.map(c => c.sort === false ? `<th class="st-rank">${c.label}</th>`
+    : `<th data-k="${c.k}" class="${c.num ? "num " : ""}${key === c.k ? "sorted" : ""}">${esc(c.label)}<i class="arr fa-solid ${key === c.k ? (dir < 0 ? "fa-arrow-down" : "fa-arrow-up") : "fa-sort"}"></i></th>`).join("");
+  const body = list.map(u => {
+    const share = sumUsed ? u.used / sumUsed * 100 : 0;
+    const cells = {
+      rank: `<td class="st-rank">${rankOf.get(u.user) ?? "–"}</td>`,
+      user: `<td class="st-user">${userDot(u.user)}${esc(u.user)}</td>`,
+      used: `<td><div class="st-share" data-tip-html="${esc(`<b>${esc(u.user)}</b><br>${num(u.used)} GPU-h · ${Math.round(share)}% of total`)}">
+               <div class="bar"><div style="width:${maxUsed ? u.used / maxUsed * 100 : 0}%;background:${userColor(u.user)}"></div></div>
+               <b>${num(u.used)} h</b><small>${Math.round(share)}%</small></div></td>`,
+      res: `<td class="num">${u.res}</td>`,
+      all: `<td class="num">${num(u.all)} h</td>`,
+      run: `<td>${u.run ? `<span class="st-tag run" data-tip-html="${esc(`GPU ${gpuIdLabel(u.run.gpu_ids)} · until ${kstStamp(u.run.end_at)}`)}"><i class="fa-solid fa-circle" style="font-size:.45rem"></i>${u.run.gpus} GPU · S${u.run.server}</span>` : `<span class="st-none">–</span>`}</td>`,
+      next: `<td>${u.next ? `<span class="st-tag next" data-tip-html="${esc(`${u.next.gpus} GPU × ${u.next.hours} h on Server ${u.next.server}`)}">${esc(startLabel(u.next.start_at))}</span>` : `<span class="st-none">–</span>`}</td>`,
+      pen: `<td class="num">${u.pen ? `<span class="st-tag pen" data-tip-html="${esc(u.penList.slice(0, 5).map(p =>
+              `${kstStamp(p.created_at).split(" ")[0]} · ${p.points} pt${p.reason ? ` · ${esc(p.reason)}` : ""}`).join("<br>"))}"><i class="fa-solid fa-triangle-exclamation"></i>${u.pen}</span>` : `<span class="st-none">0</span>`}</td>`,
+    };
+    return `<tr>${cols.map(c => cells[c.k]).join("")}</tr>`;
+  }).join("");
+  $("#stTable").innerHTML = `<table class="st-table"><thead><tr>${head}</tr></thead><tbody>${body ||
+    `<tr><td colspan="${cols.length}" class="st-empty">No user matches “${esc(statsQuery)}”.</td></tr>`}</tbody></table>`;
+}
+
+// 차트 툴팁 (data-tip-html이 있는 요소 위에서)
+function setupVizTip() {
+  const tip = $("#vizTip");
+  document.addEventListener("mousemove", e => {
+    const el = e.target.closest("[data-tip-html]");
+    if (!el) { tip.classList.remove("show"); return; }
+    // 창(dialog)은 페이지 맨 위 층에 떠서 바깥 툴팁을 가림 → 툴팁을 그 창 안으로 옮김
+    const host = el.closest("dialog[open]") || document.body;
+    if (tip.parentElement !== host) host.appendChild(tip);
+    tip.innerHTML = el.dataset.tipHtml;
+    const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8);
+    const y = e.clientY + 16 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 10 : e.clientY + 16;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+    tip.classList.add("show");
+  });
+}
+
+// 고정 문구 + 동적 영역을 현재 언어로 다시 그림
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => el.innerHTML = t(el.dataset.i18n));
+  // 문구 안에 들어 있는 외부 링크 (예: Server Policy)
+  document.querySelectorAll("[data-i18n] [data-link]").forEach(a => {
+    const url = LINKS[a.dataset.link];
+    if (url) { a.href = url; a.target = "_blank"; a.rel = "noopener"; }
+  });
+  document.querySelectorAll("[data-i18n-tip]").forEach(el => el.dataset.tip = t(el.dataset.i18nTip));
+  document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); el.title = t(el.dataset.i18nAria); });
+  document.querySelectorAll(".copy").forEach(b => b.title = t("copy"));
+  renderStats();
+  renderServers();
+  renderFormOptions();
+  renderGpuOptions();
+  renderPending();
+  renderUsage();
+}
+
+function applyConfig() {
+  // 외부 링크
+  document.querySelectorAll("[data-link]").forEach(a => {
+    const url = LINKS[a.dataset.link];
+    if (url) { a.href = url; a.target = "_blank"; a.rel = "noopener"; }
+    else if (a.classList.contains("btn")) a.style.display = "none";
+    else a.remove();
+  });
+  // 코드 예시의 자리표시자 채우기
+  const first = SERVERS.find(s => s.host);
+  const host = SHOW_HOST && first ? first.host : "<server-address>";
+  document.querySelectorAll(".code code").forEach(c => {
+    c.innerHTML = c.innerHTML
+      .replaceAll("{SLURM_HOST}", esc(SLURM.host))
+      .replaceAll("{PARTITION}", esc(SLURM.partition))
+      .replaceAll("{HOST}", esc(host));
+  });
+  // Slurm 서버가 없으면 관련 UI 숨김
+  const slurmNos = SERVERS.filter(s => s.status === "slurm").map(s => "Server " + s.no);
+  $("#slurmServers").textContent = slurmNos.join(", ") || "—";
+  if (!slurmNos.length) {
+    $("#slurm").style.display = "none";
+    document.querySelector('.chip[data-f="slurm"]').remove();
+  }
+  // 푸터
+  $("#labAddress").innerHTML = LAB.address.map(esc).join("<br>");
+  $("#labLinks").innerHTML = LAB.links.length
+    ? LAB.links.map(l => `<a href="${esc(l.url)}"><i class="${esc(l.icon || "fa-solid fa-link")}"></i>&nbsp; ${esc(l.label)}</a>`).join("")
+    : `<span style="color:var(--soft)">—</span>`;
+  const c = LAB.contact || {};
+  $("#labContact").innerHTML = c.email
+    ? `${c.name ? `<div style="color:var(--text)">${esc(c.name)}</div>` : ""}<a href="mailto:${esc(c.email)}"><i class="fa-regular fa-envelope"></i>&nbsp; ${esc(c.email)}</a>`
+    : `<span style="color:var(--soft)">—</span>`;
+  $("#year").textContent = new Date().getFullYear();
+}
+
+function setupUI() {
+  // 필터 칩
+  $("#filter").addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    $("#filter").querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === b));
+    currentFilter = b.dataset.f;
+    renderServers();
+  });
+  // 서버 선택 → Requests 표를 그 서버로 필터
+  const sel = $("#server");
+  sel.addEventListener("change", () => { sel.classList.toggle("empty", !sel.value); renderPending(); });
+  // Slurm 탭
+  document.querySelectorAll(".tab").forEach(tb => tb.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === tb));
+    document.querySelectorAll(".panel").forEach(p => p.hidden = p.dataset.panel !== tb.dataset.tab);
+  }));
+  // 코드 복사 버튼
+  document.querySelectorAll(".code").forEach(pre => {
+    const b = document.createElement("button");
+    b.className = "copy"; b.type = "button";
+    b.innerHTML = '<i class="fa-regular fa-copy"></i>';
+    b.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(pre.querySelector("code").innerText); b.innerHTML = '<i class="fa-solid fa-check"></i>'; }
+      catch (e) { b.innerHTML = '<i class="fa-solid fa-xmark"></i>'; }
+      setTimeout(() => b.innerHTML = '<i class="fa-regular fa-copy"></i>', 1200);
+    });
+    pre.appendChild(b);
+  });
+  // Statistics: 기간, 정렬, 검색
+  $("#stPeriod").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    statsPeriod = b.dataset.p;
+    if (statsPeriod === "all" && statsSort.key === "all") statsSort = { key: "used", dir: -1 };
+    renderUsage();
+  });
+  $("#stTable").addEventListener("click", e => {
+    const th = e.target.closest("th[data-k]"); if (!th) return;
+    const k = th.dataset.k;
+    statsSort = statsSort.key === k ? { key: k, dir: -statsSort.dir } : { key: k, dir: ["user", "next"].includes(k) ? 1 : -1 };
+    renderUsage();
+  });
+  $("#stSearch").addEventListener("input", e => { statsQuery = e.target.value.trim().toLowerCase(); renderUsage(); });
+  setupVizTip();
+  $("#lvRefresh").addEventListener("click", () => fetchLive());
+  // 모바일 메뉴
+  $("#menuBtn").addEventListener("click", () => $("#links").classList.toggle("open"));
+  // 테마
+  const root = document.documentElement;
+  $("#themeBtn").addEventListener("click", () => {
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.classList.add("theme-anim");
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("theme", next); } catch (e) {}
+    setTimeout(() => root.classList.remove("theme-anim"), 300);
+  });
+  if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => {
+    try { if (localStorage.getItem("theme")) return; } catch (err) {}
+    root.setAttribute("data-theme", e.matches ? "dark" : "light");
+  });
+}
+
+// 주기적으로 DB를 읽는 작업. 브라우저에서 이 페이지가 안 보이면(다른 탭·최소화) 건너뛰고,
+// 다시 보이면 간격이 지난 작업만 바로 한 번 실행 → 켜 두기만 한 탭이 전송량을 쓰지 않음
+const PERIODIC = [];
+function every(fn, ms) {
+  const job = { fn, ms, last: Date.now() };
+  PERIODIC.push(job);
+  setInterval(() => { if (!document.hidden) { job.last = Date.now(); job.fn(); } }, ms);
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+  PERIODIC.forEach(job => { if (Date.now() - job.last >= job.ms) { job.last = Date.now(); job.fn(); } });
+});
+
+// 탭 전환: #live, #stats, 그 외에는 예약(서버) 화면
+const currentView = () => ({ "#stats": "stats", "#live": "live" }[location.hash] || "servers");
+function route() {
+  const view = currentView();
+  if (view === "stats" && sb) loadHistory().then(renderUsage);
+  document.querySelectorAll("[data-view]").forEach(v => v.hidden = v.dataset.view !== view);
+  document.querySelectorAll("[data-view-link]").forEach(a => a.classList.toggle("active", a.dataset.viewLink === view));
+  $("#links").classList.remove("open");
+  const target = location.hash && !["#servers", "#stats", "#live"].includes(location.hash) && document.querySelector(location.hash);
+  if (target) target.scrollIntoView();
+  else window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+/* ---------- 로그인 + 예약 (Supabase) ---------- */
+let sb = null;        // Supabase 클라이언트 (설정이 비어 있으면 null)
+let user = null;      // 로그인한 사용자
+let DB_ROWS = [];     // 지금 사용 중이거나 앞으로 시작할 예약만 (1분마다 갱신, 작게 유지)
+let HIST_ROWS = [];   // 지난 예약 전체 (Statistics 탭을 열 때만 읽음)
+let HIST_AT = 0;      // HIST_ROWS를 마지막으로 읽은 시각
+const HIST_TTL = 10 * 60000;   // Statistics를 보고 있으면 10분마다 지난 기록을 다시 읽음
+let MEMBERS = [];     // 등록된 사용자 ID (members() — supabase/members_penalties.sql)
+let PENALTIES = [];   // { username, points, reason, created_at }
+
+const username = u => (u?.email || "").split("@")[0];
+
+function loadScript(src) {
+  return new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = src; s.onload = ok; s.onerror = fail;
+    document.head.appendChild(s);
+  });
+}
+
+async function setupAuth() {
+  if (!SUPABASE.url || !SUPABASE.anonKey) return;
+  try {
+    await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js");
+  } catch (e) { console.error("supabase-js failed to load", e); return; }
+  // "https://xxx.supabase.co/rest/v1/" 처럼 뒤에 경로가 붙어 있어도 프로젝트 주소만 사용
+  const base = SUPABASE.url.trim().replace(/\/(rest|auth)\/v1\/?.*$/, "").replace(/\/+$/, "");
+  sb = window.supabase.createClient(base, SUPABASE.anonKey.trim());
+  $("#authArea").hidden = false;
+  $("#resLink").style.display = "none";
+  $("#resSubmit").hidden = false;
+  sb.auth.onAuthStateChange((_event, session) => {
+    user = session?.user || null;
+    renderAuth();
+  });
+  const { data } = await sb.auth.getSession();
+  user = data.session?.user || null;
+  renderAuth();
+  await loadReservations();
+  every(loadReservations, 60000);
+  fetchLive();
+}
+
+// Statistics용: 지난 예약 전체 + 명단 + 페널티. 탭을 열 때, 그리고 보고 있는 동안 10분마다만 읽음
+async function loadHistory(force = false) {
+  if (!sb || (!force && Date.now() - HIST_AT < HIST_TTL)) return;
+  HIST_AT = Date.now();
+  const rows = [];
+  for (let from = 0; ; from += 1000) {   // Supabase는 한 번에 최대 1000줄 → 나눠서 읽음
+    const { data, error } = await sb.from("reservations")
+      .select("id,username,server,gpus,start_at,end_at")
+      .eq("status", "scheduled")
+      .lte("end_at", new Date().toISOString())
+      .order("id").range(from, from + 999);
+    if (error) { console.error(error); HIST_AT = 0; return; }
+    rows.push(...data);
+    if (data.length < 1000) break;
+  }
+  HIST_ROWS = rows;
+  // 명단·페널티는 members_penalties.sql을 아직 안 돌렸으면 없음 → 예약에 나온 사람만 표시
+  const [m, p] = await Promise.all([
+    sb.rpc("members"),
+    sb.from("penalties").select("username,points,reason,created_at").order("created_at", { ascending: false }),
+  ]);
+  MEMBERS = m.error ? [] : (m.data || []).map(x => x.username).filter(Boolean);
+  PENALTIES = p.error ? [] : (p.data || []);
+}
+// Statistics 계산용: 지난 기록 + 현재·예정 (같은 예약이면 최신인 DB_ROWS 쪽)
+function statsRows() {
+  const ids = new Set(DB_ROWS.map(r => r.id));
+  return HIST_ROWS.filter(r => !ids.has(r.id)).concat(DB_ROWS);
+}
+
+async function loadReservations() {
+  if (!sb) return;
+  // 끝나지 않은 예약만 (지난 기록은 Statistics에서만 따로 읽음 → 전송량이 기록 수와 상관없이 작게 유지)
+  const { data, error } = await sb.from("reservations")
+    .select("id,user_id,username,server,gpus,hours,gpu_ids,start_at,end_at,status")
+    .eq("status", "scheduled")
+    .gt("end_at", new Date().toISOString())
+    .order("start_at");
+  if (error) { console.error(error); return; }
+  DB_ROWS = data || [];
+  if (currentView() === "stats") await loadHistory();
+  renderStats();
+  renderServers();
+  renderPending();
+  renderUsage();
+  renderLive();
+  loadSlots();
+  if ($("#gpuDialog").open) openGpuDialog(+$("#gpuDialog").dataset.server);
+}
+
+function renderAuth() {
+  if (!sb) return;
+  $("#authArea").innerHTML = user
+    ? `<span class="user-chip"><i class="fa-regular fa-user"></i> ${esc(username(user))}</span>
+       <button class="text-btn" type="button" id="logoutBtn">${t("auth.logout")}</button>`
+    : `<button class="text-btn strong" type="button" id="loginBtn"><i class="fa-solid fa-right-to-bracket"></i> ${t("auth.login")}</button>`;
+  $("#resSubmit").textContent = user ? t("form.submit") : t("form.loginToReserve");
+  renderPending();
+}
+
+function openLogin() {
+  $("#loginMsg").textContent = "";
+  $("#loginDialog").showModal();
+  $("#loginId").focus();
+}
+
+async function doLogin(e) {
+  e.preventDefault();
+  const id = $("#loginId").value.trim(), pw = $("#loginPw").value;
+  if (!id || !pw) return;
+  const email = id.includes("@") ? id : `${id}@${SUPABASE.idDomain}`;
+  $("#loginSubmit").disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email, password: pw });
+  $("#loginSubmit").disabled = false;
+  if (error) {
+    // 아이디/비밀번호가 틀린 경우만 일반 문구, 그 외(설정 문제 등)는 실제 오류를 보여줌
+    $("#loginMsg").textContent = error.code === "invalid_credentials"
+      ? t("auth.failed") : `${t("auth.error")} ${error.message || error.status || ""}`;
+    return;
+  }
+  $("#loginPw").value = "";
+  $("#loginDialog").close();
+}
+
+function formMsg(text, ok) {
+  const m = $("#formMsg");
+  m.textContent = text;
+  m.className = "form-msg " + (ok ? "ok" : "err");
+}
+
+async function submitReservation(e) {
+  e.preventDefault();
+  if (!sb) return;
+  if (!user) { openLogin(); return; }
+  const srv = SERVERS.find(s => String(s.no) === $("#server").value);
+  const hours = Number($("#hours").value), gpus = Number($("#gpuCount").value);
+  if (!srv || !hours || !gpus) return formMsg(t("form.errFields"));
+  if (srv.status === "maintenance") return formMsg(t("form.errMaint"));
+  if (!Number.isInteger(hours) || hours < 1 || hours > maxHoursFor(gpus)) return formMsg(t("form.errLimit"));
+
+  $("#resSubmit").disabled = true;
+  const { data, error } = await sb.rpc("request_reservation", { p_server: srv.no, p_gpus: gpus, p_hours: hours });
+  $("#resSubmit").disabled = false;
+  if (error) return formMsg(error.message);
+  const r = Array.isArray(data) ? data[0] : data;
+  formMsg(t("form.scheduled").replace("{s}", r.server).replace("{ids}", gpuIdLabel(r.gpu_ids))
+          .replace("{start}", startLabel(r.start_at)).replace("{end}", kstStamp(r.end_at)), true);
+  $("#hours").value = "";
+  await loadReservations();
+  await loadSlots();
+}
+
+// 한 요청 한도: GPU 장수 × 시간 ≤ 96, 시간 ≤ 96
+const maxHoursFor = g => Math.min(96, Math.floor(96 / Math.max(1, g)));
+
+// 서버를 고르면 GPU 장수 선택지와 "장수별 가장 빠른 시작" 목록을 채움
+function renderGpuOptions() {
+  const srv = SERVERS.find(s => String(s.no) === $("#server").value);
+  const sel = $("#gpuCount"), keep = sel.value;
+  const total = srv ? gpuCounts(srv).total : 0;
+  sel.innerHTML = total
+    ? Array.from({ length: total }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("")
+    : `<option value="">–</option>`;
+  sel.disabled = !total;
+  if (keep && +keep <= total) sel.value = keep;
+  updateLimitHint();
+}
+
+// 입력한 시간이 그 장수의 최대 시간을 넘으면 최대 시간으로 맞춤 (소수점은 버림)
+function clampHours() {
+  const el = $("#hours");
+  if (el.value === "") return;
+  const max = maxHoursFor(Number($("#gpuCount").value) || 1);
+  let v = Math.floor(Number(el.value));
+  if (!Number.isFinite(v)) return;
+  if (v > max) v = max;
+  if (v < 1) v = 1;
+  if (String(v) !== el.value) el.value = v;
+}
+
+function updateLimitHint() {
+  const g = Number($("#gpuCount").value) || 1;
+  $("#hours").max = maxHoursFor(g);
+  clampHours();
+  $("#limitHint").textContent = t("form.maxHours").replace("{g}", g).replace("{h}", maxHoursFor(g));
+}
+
+// 고른 서버·장수·시간으로 신청하면 언제 시작되는지 (DB의 find_slot과 같은 방식으로 계산)
+// serverOnly = true: 서버 기준 빈 자리만 (내 사람당 한도는 무시) — 장수별 칸에 사용
+function previewSlot(srv, g, h, serverOnly = false) {
+  const now = Date.now(), total = gpuCounts(srv).total;
+  // 내 예약이 사용 중이면 새 예약은 그게 끝난 뒤부터
+  const from = serverOnly ? now : Math.max(now, ...myRunning(srv.no).map(r => Date.parse(r.end_at)));
+  const rs = DB_ROWS.filter(r => r.server === srv.no);
+  const candidates = [from, ...rs.map(r => Date.parse(r.end_at)).filter(x => x > from)].sort((a, b) => a - b);
+  for (const t0 of candidates) {
+    const t1 = t0 + h * 3600000;
+    const free = Array.from({ length: total }, (_, i) => i).filter(i =>
+      !rs.some(r => r.gpu_ids.includes(i) && Date.parse(r.start_at) < t1 && Date.parse(r.end_at) > t0));
+    if (free.length >= g) return t0;
+  }
+  return null;
+}
+
+// 내가 그 서버에서 사용 중인 예약 (한도는 서버마다: 같은 서버는 끝난 뒤, 다른 서버는 동시에 가능)
+const myRunning = srvNo => DB_ROWS.filter(r => user && r.user_id === user.id && r.server === srvNo && isRunning(r));
+
+// 장수별로 "언제부터 쓸 수 있나" 칸 (시간을 입력했으면 그 시간, 아니면 장수별 최대 시간 기준)
+function renderAvailGrid(srv) {
+  const grid = $("#availGrid");
+  if (!sb || !srv || srv.status === "maintenance") { grid.hidden = true; return; }
+  const typed = Number($("#hours").value);
+  const chosen = Number($("#gpuCount").value) || 1;
+  const total = gpuCounts(srv).total;
+  const cells = Array.from({ length: total }, (_, i) => {
+    const g = i + 1;
+    const h = Number.isInteger(typed) && typed >= 1 ? Math.min(typed, maxHoursFor(g)) : maxHoursFor(g);
+    const start = previewSlot(srv, g, h, true);
+    const soon = start != null && start <= Date.now() + 60000;
+    const when = start == null ? "–" : soon ? t("form.now") : startLabel(new Date(start).toISOString());
+    return `<button type="button" class="av${soon ? " now" : ""}${g === chosen ? " on" : ""}" data-g="${g}">
+              <span>${g} GPU</span><b>${when}</b></button>`;
+  }).join("");
+  grid.hidden = false;
+  // 내가 이미 쓰는 중이면: 서버엔 자리가 있어도 내 다음 예약은 그게 끝난 뒤
+  const mine = myRunning(srv.no).sort((a, b) => Date.parse(b.end_at) - Date.parse(a.end_at))[0];
+  const note = mine ? `<div class="av-note"><i class="fa-solid fa-circle-info"></i>
+      You're using ${mine.gpus} GPU on Server ${mine.server} until <b>${esc(startLabel(mine.end_at))}</b>.
+      Your next one on this server starts after that. Other servers are not affected.</div>` : "";
+  grid.innerHTML = `<div class="av-head">${t("form.availTitle")}</div><div class="av-cells">${cells}</div>${note}`;
+}
+
+function loadSlots() {
+  const box = $("#startPreview");
+  const srv = SERVERS.find(x => String(x.no) === $("#server").value);
+  renderAvailGrid(srv);
+  if (!sb || !srv) { box.hidden = true; return; }
+  box.hidden = false;
+  if (srv.status === "maintenance") { box.className = "start-preview wait"; box.textContent = t("form.errMaint"); return; }
+  const g = Number($("#gpuCount").value) || 1;
+  const typed = Number($("#hours").value);
+  const h = typed || maxHoursFor(g);
+  if (!Number.isInteger(h) || h < 1 || h > maxHoursFor(g)) {
+    box.className = "start-preview wait"; box.textContent = t("form.errLimit"); return;
+  }
+  const start = previewSlot(srv, g, h);
+  if (start == null) { box.hidden = true; return; }
+  const soon = start <= Date.now() + 60000;
+  const waitH = Math.round((start - Date.now()) / 3600000);
+  box.className = "start-preview " + (soon ? "now" : "wait");
+  box.innerHTML = `<i class="fa-regular ${soon ? "fa-circle-play" : "fa-clock"}"></i> `
+    + (soon ? t("form.startsNow") : t("form.startsAt").replace("{t}", startLabel(new Date(start).toISOString())).replace("{h}", waitH))
+    + (typed ? "" : ` <small>(${g} GPU × ${h}h)</small>`);
+}
+
+// 사람마다 고정된 색 (아이디로 정해짐 → 모든 GPU, 모든 화면에서 같은 색)
+const USER_COLORS = ["#4f6fd0", "#7e5bd0", "#c94f80", "#d07428", "#2f8f68", "#23879d", "#a07c10", "#5e6b80"];
+function userColor(name) {
+  let h = 0;
+  for (const ch of String(name)) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return USER_COLORS[h % USER_COLORS.length];
+}
+const userDot = name => `<i class="u-dot" style="--c:${userColor(name)}"></i>`;
+
+// 서버 카드를 누르면: GPU 번호별 지금 누가 쓰는지, 다음은 누구인지, 72시간 타임라인
+function openGpuDialog(no) {
+  const s = SERVERS.find(x => x.no === no);
+  if (!s) return;
+  const total = gpuCounts(s).total, now = Date.now(), span = 72 * 3600000;
+  const live = liveFor(s);
+  const pct = ms => Math.max(0, Math.min(100, (ms - now) / span * 100));
+  const rowsHtml = Array.from({ length: total }, (_, g) => {
+    const res = DB_ROWS.filter(r => r.server === no && r.gpu_ids.includes(g) && Date.parse(r.end_at) > now)
+                       .sort((a, b) => Date.parse(a.start_at) - Date.parse(b.start_at));
+    const cur = res.find(isRunning);
+    const next = res.find(r => Date.parse(r.start_at) > now);
+    const util = live?.gpus.find(x => x.index === g)?.util;
+    const mineCls = r => (user && r.user_id === user.id ? " mine" : "");
+    const nowCell = cur
+      ? `<b class="${mineCls(cur)}">${userDot(cur.username)}${esc(cur.username)}</b><small>${t("gpu.until")} ${kstStamp(cur.end_at)}</small>`
+      : `<span class="free">${t("gpu.free")}</span>${next ? `<small>${t("gpu.until")} ${kstStamp(next.start_at)}</small>` : ""}`;
+    const nextCell = next ? `${userDot(next.username)}${esc(next.username)}<small>${startLabel(next.start_at)}</small>` : `<span class="muted">—</span>`;
+    const bars = res.filter(r => Date.parse(r.start_at) < now + span).map(r => {
+      const a = pct(Math.max(Date.parse(r.start_at), now)), b = pct(Date.parse(r.end_at));
+      const hours = Math.round((Date.parse(r.end_at) - Date.parse(r.start_at)) / 3600000);
+      const tip = `<b>${esc(r.username)}</b>${user && r.user_id === user.id ? ` (${t("sched.you")})` : ""}`
+                + `<br>Server ${r.server} · GPU ${gpuIdLabel(r.gpu_ids)} · ${hours}h`
+                + `<br>${startLabel(r.start_at)} → ${kstStamp(r.end_at)}`
+                + `<br>${t(isRunning(r) ? "req.running" : "req.scheduled")}`;
+      return `<div class="tl-bar${mineCls(r)}${isRunning(r) ? " run" : ""}" style="--c:${userColor(r.username)};left:${a}%;width:calc(${Math.max(b - a, 0.8)}% - 2px)"
+                   data-tip-html="${esc(tip)}"><span>${esc(r.username)}</span></div>`;
+    }).join("");
+    return `<tr><td class="gid">GPU ${g}</td><td>${nowCell}</td><td>${nextCell}</td>
+              ${live ? `<td class="util">${util ?? "–"}%</td>` : ""}
+              <td class="tl"><div class="tl-track">${bars}</div></td></tr>`;
+  }).join("");
+
+  // 타임라인 눈금: 한국 시간 자정마다
+  let ticks = "";
+  const kstMidnight = d => Date.parse(new Date(d).toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }) + "T00:00:00+09:00");
+  for (let m = kstMidnight(now) + 86400000; m < now + span * 0.88; m += 86400000) {
+    const label = new Date(m).toLocaleDateString("en-US", { timeZone: "Asia/Seoul", weekday: "short", month: "numeric", day: "numeric" });
+    ticks += `<span style="left:${pct(m)}%">${label}</span>`;
+  }
+
+  $("#gpuDialog").dataset.server = no;
+  $("#gdTitle").innerHTML = `Server ${no} <small>${s.gpus.map(g => `${esc(g.model)} × ${g.count}`).join(", ")}</small>`;
+  $("#gdBody").innerHTML = `
+    <div class="gd-scroll"><table class="gd-table">
+      <thead><tr><th></th><th>${t("gpu.now")}</th><th>${t("gpu.next")}</th>${live ? `<th>${t("live.util")}</th>` : ""}
+        <th class="tl"><div class="tl-ticks"><span style="left:0">${t("form.now")}</span>${ticks}</div></th></tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table></div>
+    <p class="gd-note">${t("gpu.note")}</p>`;
+  if (!$("#gpuDialog").open) $("#gpuDialog").showModal();
+}
+
+async function cancelReservation(id, running) {
+  if (!confirm(t(running ? "req.confirmRelease" : "req.confirmCancel"))) return;
+  const { error } = await sb.rpc("cancel_reservation", { p_id: id });
+  if (error) { alert(error.message); return; }
+  await loadReservations();
+  await loadSlots();
+}
+
+function setupAuthUI() {
+  $("#authArea").addEventListener("click", async e => {
+    if (e.target.closest("#loginBtn")) openLogin();
+    if (e.target.closest("#logoutBtn")) { await sb.auth.signOut(); }
+  });
+  $("#loginForm").addEventListener("submit", doLogin);
+  $("#loginCancel").addEventListener("click", () => $("#loginDialog").close());
+  $("#resForm").addEventListener("submit", submitReservation);
+  $("#schedList").addEventListener("click", e => {
+    const b = e.target.closest("[data-cancel]");
+    if (b) { b.disabled = true; cancelReservation(+b.dataset.cancel, b.dataset.running === "true").finally(() => { b.disabled = false; }); }
+  });
+  $("#server").addEventListener("change", () => { renderGpuOptions(); loadSlots(); });
+  $("#gpuCount").addEventListener("change", () => { updateLimitHint(); loadSlots(); });
+  $("#hours").addEventListener("input", () => { clampHours(); loadSlots(); });
+  $("#availGrid").addEventListener("click", e => {
+    const b = e.target.closest(".av"); if (!b) return;
+    $("#gpuCount").value = b.dataset.g;
+    updateLimitHint();
+    // 입력한 시간이 그 장수의 한도를 넘으면 한도로 맞춤
+    const h = Number($("#hours").value);
+    if (h > maxHoursFor(+b.dataset.g)) $("#hours").value = maxHoursFor(+b.dataset.g);
+    loadSlots();
+  });
+  // 서버 카드 → GPU 배정 현황
+  const openFromCard = e => {
+    const card = e.target.closest(".srv.clickable"); if (!card) return;
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    openGpuDialog(+card.dataset.server);
+  };
+  $("#serverGrid").addEventListener("click", openFromCard);
+  $("#serverGrid").addEventListener("keydown", openFromCard);
+  $("#gdClose").addEventListener("click", () => $("#gpuDialog").close());
+  $("#gpuDialog").addEventListener("click", e => { if (e.target === $("#gpuDialog")) $("#gpuDialog").close(); });
+}
+
+function tick() {
+  const tm = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Seoul", hour12: false });
+  document.querySelectorAll(".js-time").forEach(el => el.textContent = tm);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  applyConfig();
+  setupUI();
+  applyLang();
+  route();
+  window.addEventListener("hashchange", route);
+  tick(); setInterval(tick, 1000);
+  fetchLive(); every(fetchLive, MONITOR.refreshSeconds * 1000);
+  setupAuthUI();
+  setupAuth();
+});
+</script>
+</body>
+</html>

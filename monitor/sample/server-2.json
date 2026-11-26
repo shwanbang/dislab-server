@@ -1,0 +1,62 @@
+{
+  "server": 2,
+  "updated": "2026-11-24T00:00:00Z",
+  "gpus": [
+    {
+      "index": 0,
+      "name": "NVIDIA RTX PRO 6000 Blackwell",
+      "util": 97,
+      "memUsed": 80100,
+      "memTotal": 97887,
+      "temp": 74,
+      "procs": 1,
+      "inUse": true,
+      "power": 312.2,
+      "users": [
+        "jisu"
+      ]
+    },
+    {
+      "index": 1,
+      "name": "NVIDIA RTX PRO 6000 Blackwell",
+      "util": 95,
+      "memUsed": 79800,
+      "memTotal": 97887,
+      "temp": 73,
+      "procs": 1,
+      "inUse": true,
+      "power": 307.0,
+      "users": [
+        "jisu"
+      ]
+    },
+    {
+      "index": 2,
+      "name": "NVIDIA RTX PRO 6000 Blackwell",
+      "util": 61,
+      "memUsed": 52000,
+      "memTotal": 97887,
+      "temp": 66,
+      "procs": 1,
+      "inUse": true,
+      "power": 218.6,
+      "users": [
+        "minji"
+      ]
+    },
+    {
+      "index": 3,
+      "name": "NVIDIA RTX PRO 6000 Blackwell",
+      "util": 99,
+      "memUsed": 90500,
+      "memTotal": 97887,
+      "temp": 77,
+      "procs": 1,
+      "inUse": true,
+      "power": 317.4,
+      "users": [
+        "hyunwoo"
+      ]
+    }
+  ]
+}
