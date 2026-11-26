@@ -583,6 +583,8 @@ select:disabled { opacity: .55; }
 .lv-meta .sep { color: var(--border); }
 .lv-who { display: inline-flex; align-items: center; gap: 4px; }
 .lv-who code { font-size: .74rem; background: var(--surface-2); padding: 1px 6px; border-radius: 5px; color: var(--text); }
+.lv-dur { margin-left: 6px; color: var(--muted); font-weight: 400; }
+.lv-dur i { font-size: .68rem; opacity: .75; }
 .lv-res { margin-left: auto; display: inline-flex; align-items: center; color: var(--text); }
 .lv-res small { color: var(--soft); font-size: .7rem; margin-right: 6px; }
 .lv-flag { font-size: .72rem; font-weight: 600; color: var(--warn); background: var(--warn-soft); padding: 2px 8px; border-radius: 999px; }
@@ -1191,6 +1193,14 @@ function liveBlock(s) {
     <div class="period live-meta"><span class="dot"></span> ${t("live.updated")} ${ago(l.at)}</div>`;
 }
 
+// 경과 시간: 45m, 3h 12m, 2d 5h
+function dur(ms) {
+  const m = Math.max(0, Math.floor(ms / 60000));
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60);
+  if (h < 48) return `${h}h ${m % 60}m`;
+  return `${Math.floor(h / 24)}d ${h % 24}h`;
+}
 // 2026-11-26 20:40:01 KST (초까지)
 const kstFull = ms => new Date(ms).toLocaleString("sv-SE", { timeZone: "Asia/Seoul", hour12: false }) + " KST";
 
@@ -1223,13 +1233,18 @@ function renderLive() {
       if (g.util != null) { utilSum += g.util; utilN++; }
       const memPct = g.memTotal ? Math.min(100, (g.memUsed || 0) / g.memTotal * 100) : 0;
       const r = resNow.get(g.index);
-      const users = (g.users || []).map(u => `<code>${esc(u)}</code>`).join(" ");
+      // 계정 옆에 연속 사용 시간 (DB가 기록한 since 기준. 측정을 시작한 뒤부터만 있음)
+      const users = (g.users || []).map(u => {
+        const st = g.since?.[u];
+        return `<code${st ? ` data-tip-html="${esc(`<b>${esc(u)}</b> running since<br>${kstFull(Date.parse(st))}`)}"` : ""}>${esc(u)}${st ? `<span class="lv-dur"><i class="fa-regular fa-clock"></i> ${dur(Date.now() - Date.parse(st))}</span>` : ""}</code>`;
+      }).join(" ");
+      const busyFor = !users && g.inUse && g.busySince ? ` · ${dur(Date.now() - Date.parse(g.busySince))}` : "";
       const res = r ? `<span class="lv-res" data-tip-html="${esc(`Reserved by <b>${esc(r.username)}</b><br>until ${kstStamp(r.end_at)}`)}"><small>Reserved</small>${userDot(r.username)}${esc(r.username)}</span>`
         : g.inUse && sb ? `<span class="lv-res"><span class="lv-flag">Not reserved</span></span>` : "";
       const meta = [
         g.temp != null ? `${Math.round(g.temp)}°C` : null,
         g.power != null ? `${Math.round(g.power)} W` : null,
-        g.inUse ? (users ? `<span class="lv-who"><i class="fa-regular fa-user"></i>${users}</span>` : `${g.procs || 0} process${g.procs === 1 ? "" : "es"}`) : "idle",
+        g.inUse ? (users ? `<span class="lv-who"><i class="fa-regular fa-user"></i>${users}</span>` : `${g.procs || 0} process${g.procs === 1 ? "" : "es"}${busyFor}`) : "idle",
       ].filter(Boolean).join(`<span class="sep">·</span>`);
       return `<div class="lv-gpu ${g.inUse ? "busy" : "idle"}">
           <div class="lv-idx">${g.index}</div>
