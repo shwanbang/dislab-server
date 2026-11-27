@@ -1477,9 +1477,9 @@ function renderPending() {
         <div class="sr-user">${esc(p.user)}${p.mine ? ` <em>${t("sched.you")}</em>` : ""}${p.hours ? `<span class="sr-h">${p.hours}h</span>` : ""}</div>
         <div class="sr-time"><span>${esc(p.start ?? "")}</span> <span>→ ${esc(p.end ?? "")}</span></div>
       </div>
-      <div class="sr-act">${p.mine && !p.running
-        ? `<button class="sr-btn" type="button" data-cancel="${esc(p.id)}" data-running="false">
-             <i class="fa-solid fa-xmark"></i> ${t("req.cancel")}</button>`
+      <div class="sr-act">${p.mine
+        ? `<button class="sr-btn" type="button" data-cancel="${esc(p.id)}" data-running="${p.running}">
+             <i class="fa-solid ${p.running ? "fa-arrow-right-from-bracket" : "fa-xmark"}"></i> ${t(p.running ? "req.release" : "req.cancel")}</button>`
         : ""}</div>
     </div>`;
   const group = (key, list) => list.length
