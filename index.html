@@ -1342,7 +1342,7 @@ function renderFormOptions() {
 }
 
 function renderPending() {
-  const sel = $("#server").value;
+  // 모든 서버(S1, S2)의 예약을 함께 보여줌
   const now = Date.now();
   // DB가 연결돼 있으면 사용 중/예정 예약, 아니면 설정의 PENDING
   const rows = (sb
@@ -1352,7 +1352,6 @@ function renderPending() {
                      hours: Math.round((Date.parse(r.end_at) - Date.parse(r.start_at)) / 3600000),
                      running: isRunning(r), mine: !!(user && r.user_id === user.id) }))
     : PENDING.map(p => ({ ...p, ids: "", startMs: 0, running: false, mine: false })))
-    .filter(p => !sel || String(p.server) === sel)          // 폼에서 고른 서버의 예약만
     .sort((a, b) => a.startMs - b.startMs || a.server - b.server);
 
   const row = p => `
