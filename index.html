@@ -312,6 +312,69 @@ input:focus, select:focus { outline: none; border-color: var(--accent); box-shad
 .sr-btn:disabled { opacity: .5; cursor: default; }
 .sched-empty { text-align: center; color: var(--soft); font-size: .84rem; padding: 18px 0 4px; }
 
+
+/* ================= Report 게시판 ================= */
+textarea {
+  width: 100%; font: inherit; font-size: .9rem; color: var(--ink); line-height: 1.5; resize: vertical;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px;
+}
+textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.rp-page { display: flex; flex-direction: column; gap: 16px; }
+.rp-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.rp-bar .seg { flex-wrap: wrap; }
+.seg button small { font-size: .7rem; color: var(--soft); margin-left: 3px; font-variant-numeric: tabular-nums; }
+.rp-form { padding: 20px; }
+.rp-form h3 { font-size: 1rem; margin: 0 0 14px; }
+.rp-form h3 i { color: var(--accent); }
+.rp-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 560px) { .rp-form-row { grid-template-columns: 1fr; gap: 0; } }
+.rp-form-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.rp-board { padding: 0; overflow: hidden; }
+.rp-empty { text-align: center; padding: 42px 20px; color: var(--muted); }
+.rp-empty > i { font-size: 1.4rem; color: var(--soft); }
+.rp-empty p { margin: 10px 0 14px; font-size: .9rem; }
+.rp-item { border-bottom: 1px solid var(--border); }
+.rp-item:last-child { border-bottom: 0; }
+.rp-head {
+  display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left;
+  background: none; border: 0; padding: 14px 18px; cursor: pointer; font: inherit; color: inherit;
+}
+.rp-head:hover { background: var(--surface-2); }
+.rp-status {
+  flex: none; width: 82px; text-align: center; margin-top: 1px;
+  font-size: .7rem; font-weight: 600; padding: 3px 0; border-radius: 999px; white-space: nowrap;
+}
+.s-open { color: var(--danger); background: var(--danger-soft); }
+.s-in_progress { color: var(--warn); background: var(--warn-soft); }
+.s-resolved { color: var(--ok); background: var(--ok-soft); }
+.rp-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.rp-title { font-weight: 600; color: var(--ink); font-size: .92rem; overflow-wrap: anywhere; }
+.rp-item.done .rp-title { color: var(--muted); }
+.rp-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .76rem; color: var(--muted); }
+.rp-meta em { font-style: normal; font-size: .7rem; color: var(--accent); font-weight: 600; }
+.rp-cat { color: var(--text); font-weight: 500; }
+.rp-chev { flex: none; color: var(--soft); font-size: .75rem; margin-top: 5px; transition: transform .15s; }
+.rp-item.open .rp-chev { transform: rotate(180deg); }
+.rp-detail { padding: 0 18px 16px 112px; display: flex; flex-direction: column; gap: 12px; }
+@media (max-width: 560px) { .rp-detail { padding-left: 18px; } .rp-status { width: 74px; } }
+.rp-body { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .88rem; line-height: 1.6; color: var(--text); }
+.rp-body.muted { color: var(--soft); }
+.rp-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: .8rem; color: var(--muted); }
+.rp-tools label { display: flex; align-items: center; gap: 8px; }
+.rp-tools select { width: auto; padding: 6px 30px 6px 10px; font-size: .8rem; }
+.text-btn.danger { color: var(--danger); }
+.text-btn.danger:hover { border-color: var(--danger); color: var(--danger); }
+.rp-comments { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); padding-top: 12px; }
+.rp-c { background: var(--surface-2); border-radius: 10px; padding: 9px 12px; }
+.rp-c-head { display: flex; align-items: center; gap: 8px; font-size: .76rem; color: var(--muted); }
+.rp-c-head b { color: var(--ink); font-weight: 600; }
+.rp-x { margin-left: auto; border: 0; background: none; color: var(--soft); cursor: pointer; padding: 2px 4px; }
+.rp-x:hover { color: var(--danger); }
+.rp-c-body { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; line-height: 1.55; margin-top: 3px; color: var(--text); }
+.rp-c-empty { font-size: .8rem; color: var(--soft); }
+.rp-reply { display: flex; gap: 8px; align-items: flex-end; }
+.rp-reply textarea { flex: 1; }
+
 /* ================= 예약 방법 탭 ================= */
 [data-view][hidden] { display: none; }
 .guide { display: flex; flex-direction: column; gap: 20px; }
@@ -641,6 +704,7 @@ footer {
       <a href="#live" data-view-link="live" data-i18n="nav.gpuLive"></a>
       <a href="#servers" data-view-link="servers" data-i18n="nav.servers"></a>
       <a href="#stats" data-view-link="stats" data-i18n="nav.stats"></a>
+      <a href="#report" data-view-link="report">Report</a>
     </nav>
     <button class="icon-btn" id="menuBtn" data-i18n-aria="aria.menu"><i class="fa-solid fa-bars"></i></button>
     <div id="authArea" class="auth-area" hidden></div>
@@ -799,6 +863,58 @@ footer {
       <span><i class="lv-sw mem"></i>Memory used</span>
       <span><span class="lv-flag">Not reserved</span> in use without a reservation</span>
     </p>
+  </div>
+</div>
+<!-- ===================== Report 탭 (오류·문제 신고 게시판, supabase/reports.sql) ===================== -->
+<div data-view="report" hidden>
+  <section class="hero wrap">
+    <h1>Report</h1>
+    <p>Something not working? A GPU that stays busy, a reservation that looks wrong, a bug on this page. Post it here so lab members and admins can see it and follow up.</p>
+  </section>
+  <div class="wrap rp-page">
+    <div class="rp-bar">
+      <div class="seg" id="rpFilter">
+        <button type="button" data-f="all" class="on">All</button>
+        <button type="button" data-f="open">Open</button>
+        <button type="button" data-f="in_progress">In progress</button>
+        <button type="button" data-f="resolved">Resolved</button>
+      </div>
+      <button class="text-btn strong" type="button" id="rpNew"><i class="fa-solid fa-plus"></i> New report</button>
+    </div>
+
+    <form class="card rp-form" id="rpForm" hidden>
+      <h3><i class="fa-regular fa-flag"></i> New report</h3>
+      <div class="rp-form-row">
+        <div class="field">
+          <label for="rpCategory">Category</label>
+          <select id="rpCategory">
+            <option value="gpu">GPU / server problem</option>
+            <option value="reservation">Reservation problem</option>
+            <option value="bug">Website bug</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="rpServer">Server</label>
+          <select id="rpServer"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="rpTitle">Title</label>
+        <input id="rpTitle" maxlength="120" placeholder="e.g. GPU 3 on Server 2 stays at 100% with no process" required>
+      </div>
+      <div class="field">
+        <label for="rpBody">Details</label>
+        <textarea id="rpBody" rows="5" maxlength="4000" placeholder="What happened, when, and what you expected. Error messages help."></textarea>
+      </div>
+      <div class="rp-form-actions">
+        <button class="text-btn" type="button" id="rpCancel">Cancel</button>
+        <button class="text-btn strong" type="submit" id="rpSubmit"><i class="fa-solid fa-paper-plane"></i> Post report</button>
+      </div>
+      <div class="form-msg" id="rpMsg" role="status"></div>
+    </form>
+
+    <div class="card rp-board" id="rpList"></div>
   </div>
 </div>
 </main>
@@ -1645,14 +1761,15 @@ document.addEventListener("visibilitychange", () => {
 });
 
 // 탭 전환: #live, #stats, 그 외에는 예약(서버) 화면
-const currentView = () => ({ "#stats": "stats", "#live": "live" }[location.hash] || "servers");
+const currentView = () => ({ "#stats": "stats", "#live": "live", "#report": "report" }[location.hash] || "servers");
 function route() {
   const view = currentView();
   if (view === "stats" && sb) loadHistory().then(renderUsage);
+  if (view === "report") loadReports();
   document.querySelectorAll("[data-view]").forEach(v => v.hidden = v.dataset.view !== view);
   document.querySelectorAll("[data-view-link]").forEach(a => a.classList.toggle("active", a.dataset.viewLink === view));
   $("#links").classList.remove("open");
-  const target = location.hash && !["#servers", "#stats", "#live"].includes(location.hash) && document.querySelector(location.hash);
+  const target = location.hash && !["#servers", "#stats", "#live", "#report"].includes(location.hash) && document.querySelector(location.hash);
   if (target) target.scrollIntoView();
   else window.scrollTo({ top: 0, behavior: "instant" });
 }
@@ -1689,15 +1806,19 @@ async function setupAuth() {
   $("#resLink").style.display = "none";
   $("#resSubmit").hidden = false;
   sb.auth.onAuthStateChange((_event, session) => {
+    const was = user?.id;
     user = session?.user || null;
     renderAuth();
+    if (was !== user?.id) { RP.admin = false; RP.comments = {}; RP.open = null; RP.at = 0; if (currentView() === "report") loadReports(); }
   });
   const { data } = await sb.auth.getSession();
   user = data.session?.user || null;
   renderAuth();
   await loadReservations();
   every(loadReservations, 60000);
+  every(() => { if (currentView() === "report") loadReports(); }, 60000);
   fetchLive();
+  if (currentView() === "report") loadReports();
 }
 
 // Statistics용: 지난 예약 전체 + 명단 + 페널티. 탭을 열 때, 그리고 보고 있는 동안 10분마다만 읽음
@@ -2018,8 +2139,205 @@ function setupAuthUI() {
   };
   $("#serverGrid").addEventListener("click", openFromCard);
   $("#serverGrid").addEventListener("keydown", openFromCard);
+  setupReportUI();
   $("#gdClose").addEventListener("click", () => $("#gpuDialog").close());
   $("#gpuDialog").addEventListener("click", e => { if (e.target === $("#gpuDialog")) $("#gpuDialog").close(); });
+}
+
+
+/* ---------- Report 게시판 (supabase/reports.sql) ---------- */
+// Report 탭을 볼 때만 읽음 (열 때 + 보고 있는 동안 1분마다). 댓글은 글을 펼칠 때만 읽음
+const RP = { rows: [], at: 0, state: "idle", filter: "all", open: null, comments: {}, admin: false, busy: false };
+const RP_CAT = { gpu: "GPU / server", reservation: "Reservation", bug: "Website bug", other: "Other" };
+const RP_STATUS = { open: "Open", in_progress: "In progress", resolved: "Resolved" };
+
+function ago(iso) {
+  const m = Math.floor((Date.now() - Date.parse(iso)) / 60000);
+  if (m < 1) return "just now";
+  if (m < 60) return `${m}m ago`;
+  if (m < 24 * 60) return `${Math.floor(m / 60)}h ago`;
+  return kstStamp(iso);
+}
+
+async function loadReports(force = false) {
+  if (!sb || !user) { RP.state = sb ? "login" : "nodb"; renderReports(); return; }
+  if (RP.busy || (!force && Date.now() - RP.at < 15000)) { renderReports(); return; }
+  RP.busy = true;
+  if (!RP.at) { RP.state = "loading"; renderReports(); }
+  const [{ data, error }, adm] = await Promise.all([
+    sb.from("reports")
+      .select("id,user_id,username,category,server,title,body,status,created_at,updated_at,report_comments(count)")
+      .order("created_at", { ascending: false }).limit(200),
+    RP.at ? Promise.resolve(null) : sb.rpc("is_report_admin"),
+  ]);
+  RP.busy = false;
+  if (error) {
+    console.error(error);
+    RP.state = /relation|does not exist|schema cache/i.test(error.message || "") ? "nosetup" : "error";
+    renderReports(); return;
+  }
+  if (adm && !adm.error) RP.admin = !!adm.data;
+  RP.rows = (data || []).map(r => ({ ...r, nComments: r.report_comments?.[0]?.count ?? 0 }));
+  RP.at = Date.now(); RP.state = "ready";
+  if (RP.open && !RP.rows.some(r => r.id === RP.open)) RP.open = null;
+  if (RP.open) await loadComments(RP.open);
+  renderReports();
+}
+
+async function loadComments(id) {
+  const { data, error } = await sb.from("report_comments")
+    .select("id,user_id,username,body,created_at").eq("report_id", id).order("created_at");
+  if (!error) RP.comments[id] = data || [];
+}
+
+function renderReports() {
+  const box = $("#rpList"); if (!box) return;
+  const canPost = RP.state === "ready";
+  $("#rpNew").hidden = !canPost;
+  if (!canPost) $("#rpForm").hidden = true;
+  const counts = { all: RP.rows.length, open: 0, in_progress: 0, resolved: 0 };
+  RP.rows.forEach(r => counts[r.status]++);
+  $("#rpFilter").querySelectorAll("button").forEach(b => {
+    b.classList.toggle("on", b.dataset.f === RP.filter);
+    b.innerHTML = `${{ all: "All", ...RP_STATUS }[b.dataset.f]}${canPost ? ` <small>${counts[b.dataset.f]}</small>` : ""}`;
+  });
+
+  const empty = (icon, msg, extra = "") => `<div class="rp-empty"><i class="${icon}"></i><p>${msg}</p>${extra}</div>`;
+  if (RP.state === "nodb") { box.innerHTML = empty("fa-solid fa-database", "The report board needs the database connection."); return; }
+  if (RP.state === "login") {
+    box.innerHTML = empty("fa-solid fa-lock", "Log in with your lab account to read and post reports.",
+      `<button class="text-btn strong" type="button" data-rp-login><i class="fa-solid fa-right-to-bracket"></i> Log in</button>`);
+    return;
+  }
+  if (RP.state === "loading") { box.innerHTML = empty("fa-solid fa-spinner fa-spin", "Loading reports…"); return; }
+  if (RP.state === "nosetup") { box.innerHTML = empty("fa-solid fa-screwdriver-wrench", "The report board is not set up in the database yet (run <code>supabase/reports.sql</code>)."); return; }
+  if (RP.state === "error") { box.innerHTML = empty("fa-solid fa-triangle-exclamation", "Could not load reports. Please try again in a moment."); return; }
+
+  const list = RP.rows.filter(r => RP.filter === "all" || r.status === RP.filter);
+  if (!list.length) {
+    box.innerHTML = empty("fa-regular fa-circle-check", RP.rows.length ? "No reports with this status." : "No reports yet. If something is wrong, post the first one.");
+    return;
+  }
+  box.innerHTML = list.map(reportRow).join("");
+}
+
+function reportRow(r) {
+  const mine = user && r.user_id === user.id, canEdit = mine || RP.admin, open = RP.open === r.id;
+  const meta = [
+    `<span class="rp-cat">${esc(RP_CAT[r.category] || r.category)}</span>`,
+    r.server ? `<span>Server ${esc(r.server)}</span>` : "",
+    `<span>${userDot(r.username)}${esc(r.username)}${mine ? ` <em>${t("sched.you")}</em>` : ""}</span>`,
+    `<span title="${esc(kstStamp(r.created_at))} KST">${esc(ago(r.created_at))}</span>`,
+    r.nComments ? `<span><i class="fa-regular fa-comment"></i> ${r.nComments}</span>` : "",
+  ].filter(Boolean).join("");
+  let detail = "";
+  if (open) {
+    const cs = RP.comments[r.id];
+    const comments = !cs ? `<div class="rp-c-empty">Loading comments…</div>`
+      : cs.length ? cs.map(c => `
+          <div class="rp-c">
+            <div class="rp-c-head"><b>${userDot(c.username)}${esc(c.username)}</b><span title="${esc(kstStamp(c.created_at))} KST">${esc(ago(c.created_at))}</span>
+              ${(user && c.user_id === user.id) || RP.admin ? `<button class="rp-x" type="button" data-rp-delc="${c.id}" aria-label="Delete comment"><i class="fa-solid fa-xmark"></i></button>` : ""}</div>
+            <div class="rp-c-body">${esc(c.body)}</div>
+          </div>`).join("")
+      : `<div class="rp-c-empty">No comments yet.</div>`;
+    detail = `
+      <div class="rp-detail">
+        ${r.body ? `<div class="rp-body">${esc(r.body)}</div>` : `<div class="rp-body muted">No details.</div>`}
+        ${canEdit ? `<div class="rp-tools">
+            <label>Status
+              <select data-rp-status="${r.id}">${Object.entries(RP_STATUS).map(([k, v]) => `<option value="${k}"${k === r.status ? " selected" : ""}>${v}</option>`).join("")}</select>
+            </label>
+            <button class="text-btn danger" type="button" data-rp-del="${r.id}"><i class="fa-regular fa-trash-can"></i> Delete</button>
+          </div>` : ""}
+        <div class="rp-comments">${comments}</div>
+        <form class="rp-reply" data-rp-reply="${r.id}">
+          <textarea rows="2" maxlength="2000" placeholder="Write a comment" required></textarea>
+          <button class="text-btn strong" type="submit">Comment</button>
+        </form>
+      </div>`;
+  }
+  return `
+    <article class="rp-item${open ? " open" : ""}${r.status === "resolved" ? " done" : ""}">
+      <button class="rp-head" type="button" data-rp-open="${r.id}" aria-expanded="${open}">
+        <span class="rp-status s-${r.status}">${RP_STATUS[r.status]}</span>
+        <span class="rp-main">
+          <span class="rp-title">${esc(r.title)}</span>
+          <span class="rp-meta">${meta}</span>
+        </span>
+        <i class="fa-solid fa-chevron-down rp-chev"></i>
+      </button>
+      ${detail}
+    </article>`;
+}
+
+async function rpCall(fn, args, btn) {
+  if (btn) btn.disabled = true;
+  const { data, error } = await sb.rpc(fn, args);
+  if (btn) btn.disabled = false;
+  if (error) { alert(error.message || "Something went wrong."); return null; }
+  return data ?? true;
+}
+
+function setupReportUI() {
+  $("#rpServer").innerHTML = `<option value="">Not server-specific</option>` +
+    SERVERS.map(s => `<option value="${s.no}">Server ${s.no}</option>`).join("");
+  $("#rpFilter").addEventListener("click", e => {
+    const b = e.target.closest("button[data-f]"); if (!b) return;
+    RP.filter = b.dataset.f; renderReports();
+  });
+  $("#rpNew").addEventListener("click", () => {
+    $("#rpForm").hidden = false; $("#rpMsg").textContent = ""; $("#rpTitle").focus();
+  });
+  $("#rpCancel").addEventListener("click", () => { $("#rpForm").hidden = true; });
+  $("#rpForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const title = $("#rpTitle").value.trim(); if (!title) return;
+    const msg = $("#rpMsg"); msg.className = "form-msg"; msg.textContent = "";
+    $("#rpSubmit").disabled = true;
+    const { data, error } = await sb.rpc("create_report", {
+      p_category: $("#rpCategory").value, p_server: $("#rpServer").value ? +$("#rpServer").value : null,
+      p_title: title, p_body: $("#rpBody").value,
+    });
+    $("#rpSubmit").disabled = false;
+    if (error) { msg.className = "form-msg err"; msg.textContent = error.message || "Could not post."; return; }
+    $("#rpTitle").value = ""; $("#rpBody").value = ""; $("#rpForm").hidden = true;
+    RP.filter = "all"; RP.open = data; RP.comments[data] = [];
+    await loadReports(true);
+  });
+  $("#rpList").addEventListener("click", async e => {
+    if (e.target.closest("[data-rp-login]")) { openLogin(); return; }
+    const head = e.target.closest("[data-rp-open]");
+    if (head) {
+      const id = +head.dataset.rpOpen;
+      RP.open = RP.open === id ? null : id;
+      renderReports();
+      if (RP.open === id) { await loadComments(id); if (RP.open === id) renderReports(); }
+      return;
+    }
+    const del = e.target.closest("[data-rp-del]");
+    if (del && confirm("Delete this report and its comments? This cannot be undone.")) {
+      if (await rpCall("delete_report", { p_report: +del.dataset.rpDel }, del)) { RP.open = null; loadReports(true); }
+      return;
+    }
+    const delc = e.target.closest("[data-rp-delc]");
+    if (delc && confirm("Delete this comment?")) {
+      if (await rpCall("delete_report_comment", { p_comment: +delc.dataset.rpDelc }, delc)) loadReports(true);
+    }
+  });
+  $("#rpList").addEventListener("change", async e => {
+    const sel = e.target.closest("[data-rp-status]"); if (!sel) return;
+    if (await rpCall("set_report_status", { p_report: +sel.dataset.rpStatus, p_status: sel.value }, sel)) loadReports(true);
+    else renderReports();
+  });
+  $("#rpList").addEventListener("submit", async e => {
+    const f = e.target.closest("[data-rp-reply]"); if (!f) return;
+    e.preventDefault();
+    const ta = f.querySelector("textarea"), body = ta.value.trim(); if (!body) return;
+    if (await rpCall("add_report_comment", { p_report: +f.dataset.rpReply, p_body: body }, f.querySelector("button"))) {
+      ta.value = ""; loadReports(true);
+    }
+  });
 }
 
 function tick() {
