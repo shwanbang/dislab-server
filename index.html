@@ -137,6 +137,14 @@ nav.links a[hidden] { display: none !important; }
 :root[data-theme="dark"] .icon-btn .fa-sun { display: none; }
 :root[data-theme="dark"] .icon-btn .fa-moon { display: inline; }
 #menuBtn { display: none; }
+/* 로그인 전: 메뉴 숨김 */
+body.locked nav.links > a, body.locked #menuBtn { display: none !important; }
+.gate { min-height: 60vh; display: grid; place-items: center; padding-top: 48px; padding-bottom: 48px; }
+.gate-card { max-width: 420px; width: 100%; padding: 36px 30px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.gate-card h1 { font-size: 1.4rem; font-weight: 800; margin: 0; color: var(--ink); }
+.gate-card p { margin: 0; color: var(--muted); }
+.gate-ic { font-size: 1.6rem; color: var(--accent); }
+.gate-sub { color: var(--soft); font-size: .78rem; }
 
 @media (max-width: 1079px) {
   .brand-tag, .top-inner > .clock { display: none; }
@@ -780,6 +788,18 @@ footer {
 </header>
 
 <main>
+<!-- ===================== 로그인 화면 (로그인 전에는 이것만 보임) ===================== -->
+<div data-view="gate" hidden>
+  <section class="wrap gate">
+    <div class="card gate-card">
+      <i class="fa-solid fa-lock gate-ic"></i>
+      <h1 data-ko="DISLab GPU 서버">DISLab GPU Servers</h1>
+      <p id="gateMsg"></p>
+      <button class="text-btn strong" type="button" id="gateLogin" hidden><i class="fa-solid fa-right-to-bracket"></i> <span data-ko="로그인">Log in</span></button>
+      <small class="gate-sub" data-ko="계정은 관리자가 만들어 드립니다. 계정이 없으면 관리자에게 문의하세요.">Accounts are created by the admin. If you don't have one, ask the admin.</small>
+    </div>
+  </section>
+</div>
 <div data-view="servers">
   <section class="hero wrap">
     <h1 data-i18n="hero.title"></h1>
@@ -1507,7 +1527,7 @@ async function fetchLive() {
         LIVE[s.no] = { data: await res.json(), at: Date.now() - 40000 };
       } catch (e) { LIVE[s.no] = { error: true }; }
     }));
-  } else if (sb) {
+  } else if (sb && user) {
     const { data, error } = await sb.from("gpu_status").select("server,data,updated_at");
     if (error) { console.warn("gpu_status:", error.message); LIVE_READY = "error"; }
     else {
@@ -1924,6 +1944,7 @@ function applyLang() {
     el.placeholder = lang === "ko" ? el.dataset.koPh : el.dataset.enPh;
   });
   const lb = $("#langBtn"); if (lb) lb.textContent = lang === "ko" ? "EN" : "한";
+  if (typeof renderGate === "function") renderGate();
   // 문구 안에 들어 있는 외부 링크 (예: Server Policy)
   document.querySelectorAll("[data-i18n] [data-link]").forEach(a => {
     const url = LINKS[a.dataset.link];
@@ -2062,16 +2083,35 @@ document.addEventListener("visibilitychange", () => {
 });
 
 // 탭 전환: #live, #stats, 그 외에는 예약(서버) 화면
+// 사이트 전체가 로그인해야 보임 (DB 설정이 있을 때)
+const NEED_LOGIN = !!(SUPABASE.url && SUPABASE.anonKey);
+let AUTH_CHECKED = false;   // 로그인 상태 확인이 끝났는지
+let AUTH_FAILED = false;    // DB 연결 실패
+const locked = () => NEED_LOGIN && !user;
+
+function renderGate() {
+  const msg = $("#gateMsg"); if (!msg) return;
+  msg.textContent = AUTH_FAILED ? L("Could not connect to the server. Please refresh the page.", "서버에 연결하지 못했습니다. 페이지를 새로고침해 주세요.")
+    : !AUTH_CHECKED ? L("Loading…", "불러오는 중…")
+    : L("Log in with your lab account to see GPU status, reservations and statistics.", "연구실 계정으로 로그인하면 GPU 현황, 예약, 통계를 볼 수 있습니다.");
+  $("#gateLogin").hidden = !AUTH_CHECKED || AUTH_FAILED;
+}
+
 const currentView = () => ({ "#stats": "stats", "#live": "live", "#report": "report", "#admin": "admin", "#rules": "rules" }[location.hash] || "servers");
 function route() {
-  const view = currentView();
-  if (view === "stats" && sb) loadHistory().then(renderUsage);
-  if (view === "report") loadReports();
-  if (view === "admin") loadAdmin();
+  const lock = locked();
+  document.body.classList.toggle("locked", lock);
+  renderGate();
+  const view = lock ? "gate" : currentView();
+  if (!lock) {
+    if (view === "stats" && sb) loadHistory().then(renderUsage);
+    if (view === "report") loadReports();
+    if (view === "admin") loadAdmin();
+  }
   document.querySelectorAll("[data-view]").forEach(v => v.hidden = v.dataset.view !== view);
   document.querySelectorAll("[data-view-link]").forEach(a => a.classList.toggle("active", a.dataset.viewLink === view));
   $("#links").classList.remove("open");
-  const target = location.hash && !["#servers", "#stats", "#live", "#report", "#admin", "#rules"].includes(location.hash) && document.querySelector(location.hash);
+  const target = !lock && location.hash && !["#servers", "#stats", "#live", "#report", "#admin", "#rules"].includes(location.hash) && document.querySelector(location.hash);
   if (target) target.scrollIntoView();
   else window.scrollTo({ top: 0, behavior: "instant" });
 }
@@ -2104,7 +2144,7 @@ async function setupAuth() {
   if (!SUPABASE.url || !SUPABASE.anonKey) return;
   try {
     await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js");
-  } catch (e) { console.error("supabase-js failed to load", e); return; }
+  } catch (e) { console.error("supabase-js failed to load", e); AUTH_FAILED = AUTH_CHECKED = true; route(); return; }
   // "https://xxx.supabase.co/rest/v1/" 처럼 뒤에 경로가 붙어 있어도 프로젝트 주소만 사용
   const base = SUPABASE.url.trim().replace(/\/(rest|auth)\/v1\/?.*$/, "").replace(/\/+$/, "");
   sb = window.supabase.createClient(base, SUPABASE.anonKey.trim());
@@ -2115,11 +2155,21 @@ async function setupAuth() {
     const was = user?.id;
     user = session?.user || null;
     renderAuth();
-    if (was !== user?.id) { loadAccess(); RP.admin = false; RP.comments = {}; RP.open = null; RP.at = 0; if (currentView() === "report") loadReports(); }
+    if (was !== user?.id) {
+      RP.admin = false; RP.comments = {}; RP.open = null; RP.at = 0;
+      if (!user) {   // 로그아웃: 받아 둔 데이터를 지우고 로그인 화면으로
+        DB_ROWS = []; HIST_ROWS = []; HIST_AT = 0; MEMBERS = []; PENALTIES = [];
+        Object.keys(LIVE).forEach(k => delete LIVE[k]);
+      } else if (AUTH_CHECKED) { loadReservations(); fetchLive(); }
+      loadAccess();
+      route();
+    }
   });
   const { data } = await sb.auth.getSession();
   user = data.session?.user || null;
+  AUTH_CHECKED = true;
   renderAuth();
+  route();
   await loadReservations();
   await loadAccess();
   every(loadReservations, 60000);
@@ -2130,7 +2180,7 @@ async function setupAuth() {
 
 // Statistics용: 지난 예약 전체 + 명단 + 페널티. 탭을 열 때, 그리고 보고 있는 동안 10분마다만 읽음
 async function loadHistory(force = false) {
-  if (!sb || (!force && Date.now() - HIST_AT < HIST_TTL)) return;
+  if (!sb || !user || (!force && Date.now() - HIST_AT < HIST_TTL)) return;
   HIST_AT = Date.now();
   const rows = [];
   for (let from = 0; ; from += 1000) {   // Supabase는 한 번에 최대 1000줄 → 나눠서 읽음
@@ -2164,7 +2214,7 @@ function statsRows() {
 }
 
 async function loadReservations() {
-  if (!sb) return;
+  if (!sb || !user) return;
   // 끝나지 않은 예약만 (지난 기록은 Statistics에서만 따로 읽음 → 전송량이 기록 수와 상관없이 작게 유지)
   const { data, error } = await sb.from("reservations")
     .select("id,user_id,username,server,gpus,hours,gpu_ids,start_at,end_at,status")
@@ -2456,6 +2506,7 @@ function setupAuthUI() {
   $("#serverGrid").addEventListener("keydown", openFromCard);
   setupReportUI();
   setupRulesUI();
+  $("#gateLogin").addEventListener("click", () => openLogin());
   $("#langBtn").addEventListener("click", () => setLang(lang === "ko" ? "en" : "ko"));
   setupAdminUI();
   setupAssignForm();
@@ -2871,7 +2922,8 @@ document.addEventListener("DOMContentLoaded", () => {
   route();
   window.addEventListener("hashchange", route);
   tick(); setInterval(tick, 1000);
-  fetchLive(); every(fetchLive, MONITOR.refreshSeconds * 1000);
+  if (!NEED_LOGIN) fetchLive();   // DB를 쓰면 로그인한 뒤에 읽음
+  every(fetchLive, MONITOR.refreshSeconds * 1000);
   setupAuthUI();
   setupAuth();
 });
