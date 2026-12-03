@@ -190,13 +190,15 @@ nav.links a[hidden] { display: none !important; }
   border: 1px solid var(--border); background: var(--surface); color: var(--text);
 }
 .chip.on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.server-groups { display: flex; flex-direction: column; gap: 12px; }   /* 로컬 서버 줄 → 그 아래 H200 줄 */
 .server-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }   /* auto-fit: 서버가 2대면 두 카드가 줄 전체를 나눠 씀 */
 .srv { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; position: relative; overflow: hidden; }
 .srv::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--status-color); }
 .srv-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .srv-no { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.5rem; color: var(--ink); line-height: 1; }
 .srv-no small { font-size: .7rem; font-weight: 600; color: var(--muted); letter-spacing: .1em; margin-right: 4px; }
-.srv-no.named { font-size: 1.15rem; }
+.srv-no.named { font-size: 1.15rem; white-space: nowrap; }
+.srv .card-more { margin-top: auto; }   /* 같은 줄 카드 높이가 같을 때 "자세히"를 맨 아래로 */
 .badge {
   font-size: .72rem; font-weight: 600; padding: 3px 9px; border-radius: 999px;
   color: var(--status-color); background: var(--status-soft); white-space: nowrap;
@@ -796,7 +798,7 @@ footer {
         <button class="chip" data-f="maintenance" data-i18n="st.maintenance"></button>
         <button class="chip" data-f="slurm" data-i18n="st.slurm"></button>
       </div>
-      <div class="server-grid" id="serverGrid"></div>
+      <div class="server-groups" id="serverGrid"></div>
 
       <!-- Slurm 가이드 -->
       <div class="card slurm" id="slurm">
@@ -1668,10 +1670,17 @@ function fmt(dt) {
 }
 
 function renderServers() {
-  $("#serverGrid").innerHTML = SERVERS
+  const shown = SERVERS
     .filter(s => canUse(s) && reservable(s))
-    .filter(s => currentFilter === "all" || statusOf(s) === currentFilter)
-    .map(s => {
+    .filter(s => currentFilter === "all" || statusOf(s) === currentFilter);
+  // 직접 예약하는 서버가 위 줄, 관리자 배정(H200) 서버가 아래 줄. 한 줄 안의 카드는 높이가 같음
+  const groups = [shown.filter(s => !s.assigned), shown.filter(s => s.assigned)].filter(g => g.length);
+  $("#serverGrid").innerHTML = groups.map(g => `<div class="server-grid">${g.map(serverCard).join("")}</div>`).join("")
+    || `<div class="hint">${t("srv.none")}</div>`;
+}
+
+function serverCard(s) {
+  {
       const st = statusOf(s);
       let detail = "";
       if (s.status === "maintenance") detail = `<div class="period"><i class="fa-solid fa-screwdriver-wrench"></i> ${fmt(s.from)} <i class="fa-solid fa-arrow-right"></i> ${fmt(s.to)}</div>`;
@@ -1694,7 +1703,7 @@ function renderServers() {
           ${s.assigned ? `<div class="period"><i class="fa-solid fa-user-shield"></i> ${L("Assigned by admin", "관리자 배정")}</div>` : detail}
           ${sb && s.status !== "slurm" ? `<div class="period card-more">${t("card.more")} <i class="fa-solid fa-chevron-right"></i></div>` : ""}
         </article>`;
-    }).join("") || `<div class="hint">${t("srv.none")}</div>`;
+  }
 }
 
 // 신청 시각 → "11/24 14:05" (한국 시간)
