@@ -120,6 +120,7 @@ nav.links a {
 }
 nav.links a:hover { background: var(--surface-2); color: var(--ink); text-decoration: none; }
 nav.links a.active { color: var(--accent); background: var(--accent-soft); }
+nav.links a[hidden] { display: none !important; }
 .clock {
   font-family: 'JetBrains Mono', monospace; font-size: .8rem; color: var(--muted);
   border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; white-space: nowrap;
@@ -131,6 +132,7 @@ nav.links a.active { color: var(--accent); background: var(--accent-soft); }
   display: inline-flex; align-items: center; justify-content: center; font-size: .95rem;
 }
 .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+.lang-btn { font: 700 .78rem 'IBM Plex Sans KR', sans-serif; }
 .icon-btn .fa-moon { display: none; }
 :root[data-theme="dark"] .icon-btn .fa-sun { display: none; }
 :root[data-theme="dark"] .icon-btn .fa-moon { display: inline; }
@@ -194,6 +196,7 @@ nav.links a.active { color: var(--accent); background: var(--accent-soft); }
 .srv-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .srv-no { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.5rem; color: var(--ink); line-height: 1; }
 .srv-no small { font-size: .7rem; font-weight: 600; color: var(--muted); letter-spacing: .1em; margin-right: 4px; }
+.srv-no.named { font-size: 1.15rem; }
 .badge {
   font-size: .72rem; font-weight: 600; padding: 3px 9px; border-radius: 999px;
   color: var(--status-color); background: var(--status-soft); white-space: nowrap;
@@ -320,6 +323,26 @@ textarea {
 }
 textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .rp-page { display: flex; flex-direction: column; gap: 16px; }
+/* ================= 연구실 규칙 탭 ================= */
+html[lang="ko"] [data-lang="en"], html:not([lang="ko"]) [data-lang="ko"] { display: none !important; }
+.ru-page { display: flex; flex-direction: column; gap: 16px; }
+.ru-card { max-width: 860px; }
+.ru-page .seg { align-self: flex-start; flex-wrap: wrap; }
+.ru-card { padding: 26px 28px; }
+.ru-card h2 { font-size: 1.05rem; margin: 26px 0 10px; display: flex; align-items: baseline; gap: 10px; color: var(--ink); }
+.ru-card h2:first-child { margin-top: 0; }
+.ru-card h2 .n { flex: none; width: 24px; height: 24px; border-radius: 7px; display: inline-grid; place-items: center;
+  background: var(--surface-2); color: var(--accent); font-size: .78rem; font-weight: 700; }
+.ru-card p { margin: 0 0 8px; color: var(--text); }
+.ru-card ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 7px; color: var(--text); line-height: 1.6; }
+.ru-card ul ul { margin-top: 6px; gap: 4px; color: var(--muted); font-size: .92em; }
+.ru-card b { color: var(--ink); }
+.ru-card code { font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 5px; }
+.ru-pen { color: var(--danger, #d64545); font-weight: 700; white-space: nowrap; }
+.ru-note { border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 0 8px 8px 0;
+  padding: 10px 14px; margin: 0 0 18px; font-size: .9rem; color: var(--text); }
+.ru-tbd { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--ink); padding: 0 4px; border-radius: 4px; }
+@media (max-width: 600px) { .ru-card { padding: 20px 18px; } }
 .rp-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .rp-bar .seg { flex-wrap: wrap; }
 .seg button small { font-size: .7rem; color: var(--soft); margin-left: 3px; font-variant-numeric: tabular-nums; }
@@ -374,6 +397,44 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
 .rp-c-empty { font-size: .8rem; color: var(--soft); }
 .rp-reply { display: flex; gap: 8px; align-items: flex-end; }
 .rp-reply textarea { flex: 1; }
+
+
+/* ================= Admin 탭 ================= */
+.ad-page { display: flex; flex-direction: column; gap: 12px; }
+.ad-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.ad-table th { text-align: left; font-size: .72rem; font-weight: 600; color: var(--muted); padding: 9px 14px; background: var(--surface-2); white-space: nowrap; }
+.ad-table td { padding: 9px 14px; border-top: 1px solid var(--border); white-space: nowrap; }
+.ad-table tbody tr:first-child td { border-top: 0; }
+.ad-table tbody tr:hover td { background: var(--surface-2); }
+.ad-table .c { text-align: center; width: 110px; }
+.ad-table input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; appearance: auto; -webkit-appearance: checkbox; padding: 0; vertical-align: middle; }
+.ad-table input[type="checkbox"]:disabled { cursor: default; opacity: .5; }
+.ad-user { color: var(--ink); font-weight: 600; }
+.ad-badge { font-size: .66rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 2px 7px; margin-left: 6px; }
+.ad-sum { font-size: .78rem; color: var(--muted); }
+.ad-sum.limited { color: var(--warn); font-weight: 600; }
+.ad-sum.none { color: var(--danger); font-weight: 600; }
+.ad-saved { color: var(--ok); font-size: .74rem; margin-left: 6px; }
+.ad-note { font-size: .78rem; color: var(--soft); }
+.ad-sub { flex-basis: 100%; order: 3; font-size: .76rem; color: var(--muted); }
+.ad-assign { padding: 0; overflow: hidden; }
+.ad-assign h2 i { color: var(--accent); margin-right: 4px; }
+.as-form { padding: 16px 18px 6px; border-bottom: 1px solid var(--border); }
+.as-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 860px) { .as-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .as-grid { grid-template-columns: 1fr; } }
+.as-hint { display: inline !important; font-weight: 400; color: var(--soft); margin-left: 6px; }
+.as-gpus { display: flex; flex-wrap: wrap; gap: 6px; }
+.field .as-gpu { display: inline-flex; margin: 0; color: var(--text); align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 9px; padding: 6px 10px; font: 500 .82rem 'JetBrains Mono', monospace; cursor: pointer; background: var(--bg); }
+.as-gpu input { appearance: auto; -webkit-appearance: checkbox; width: 15px; height: 15px; padding: 0; accent-color: var(--accent); }
+.field .as-gpu.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.as-gpu.busy { opacity: .45; cursor: not-allowed; }
+.as-gpu small { font: 400 .7rem 'IBM Plex Sans KR', sans-serif; color: var(--muted); }
+.as-actions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding-bottom: 10px; }
+.as-actions .form-msg { margin: 0; }
+.as-list .ad-table td { white-space: nowrap; }
+.as-empty { padding: 18px; text-align: center; color: var(--soft); font-size: .84rem; }
+
 
 /* ================= 예약 방법 탭 ================= */
 [data-view][hidden] { display: none; }
@@ -581,7 +642,7 @@ select:disabled { opacity: .55; }
   border-radius: 8px; padding: 6px 10px; font: inherit; font-size: .84rem; width: 180px;
 }
 .st-table-wrap { overflow-x: auto; }
-.st-table { width: 100%; border-collapse: collapse; font-size: .85rem; min-width: 860px; }
+.st-table { width: 100%; border-collapse: collapse; font-size: .85rem; min-width: 680px; }
 .st-table th {
   text-align: left; font-size: .72rem; font-weight: 600; color: var(--muted); padding: 9px 14px;
   background: var(--surface-2); white-space: nowrap; cursor: pointer; user-select: none;
@@ -700,14 +761,16 @@ footer {
     <span class="clock">KST <b class="js-time">--:--:--</b></span>
     <nav class="links" id="links">
       <span class="clock">KST <b class="js-time">--:--:--</b></span>
-      <a href="#" data-link="rules" data-i18n="nav.rules"></a>
+      <a href="#rules" data-view-link="rules" data-i18n="nav.rules"></a>
       <a href="#live" data-view-link="live" data-i18n="nav.gpuLive"></a>
       <a href="#servers" data-view-link="servers" data-i18n="nav.servers"></a>
       <a href="#stats" data-view-link="stats" data-i18n="nav.stats"></a>
-      <a href="#report" data-view-link="report">Report</a>
+      <a href="#report" data-view-link="report" data-ko="문제 신고">Report</a>
+      <a href="#admin" data-view-link="admin" id="adminLink" hidden><i class="fa-solid fa-user-shield"></i> <span data-ko="관리자">Admin</span></a>
     </nav>
     <button class="icon-btn" id="menuBtn" data-i18n-aria="aria.menu"><i class="fa-solid fa-bars"></i></button>
     <div id="authArea" class="auth-area" hidden></div>
+    <button class="icon-btn lang-btn" id="langBtn" type="button" title="한국어 / English" aria-label="한국어 / English">한</button>
     <button class="icon-btn" id="themeBtn" data-i18n-aria="aria.theme">
       <i class="fa-solid fa-sun"></i><i class="fa-solid fa-moon"></i>
     </button>
@@ -829,8 +892,8 @@ footer {
   <div class="wrap st-page">
     <div class="st-bar">
       <div class="seg" id="stPeriod">
-        <button type="button" data-p="month" class="on">This month</button>
-        <button type="button" data-p="all">All time</button>
+        <button type="button" data-p="month" class="on" data-ko="이번 달">This month</button>
+        <button type="button" data-p="all" data-ko="전체">All time</button>
       </div>
       <span class="st-asof" id="stAsOf"></span>
     </div>
@@ -839,8 +902,8 @@ footer {
 
     <div class="card st-board">
       <div class="st-board-head">
-        <h2>Users <small class="st-count" id="stCount"></small></h2>
-        <input id="stSearch" type="search" placeholder="Search user" aria-label="Search user">
+        <h2><span data-ko="사용자">Users</span> <small class="st-count" id="stCount"></small></h2>
+        <input id="stSearch" type="search" placeholder="Search user" data-ko-ph="사용자 검색" aria-label="Search user">
       </div>
       <div class="st-table-wrap" id="stTable"></div>
     </div>
@@ -849,27 +912,189 @@ footer {
 <!-- ===================== GPU Live 탭 ===================== -->
 <div data-view="live" hidden>
   <section class="hero wrap">
-    <h1>GPU Live</h1>
-    <p>What each GPU is doing right now on both lab servers, sent by the servers every minute, next to who has it reserved.</p>
+    <h1 data-ko="GPU 현황">GPU Live</h1>
+    <p data-ko="연구실 서버의 GPU가 지금 무엇을 하고 있는지 보여줍니다. 서버가 1분마다 보내 주며, 누가 예약했는지도 함께 보입니다.">What each GPU is doing right now on the lab servers, sent by the servers every minute, next to who has it reserved.</p>
   </section>
   <div class="wrap lv-page">
     <div class="lv-bar">
       <div class="lv-summary" id="lvSummary"></div>
-      <button class="text-btn" type="button" id="lvRefresh"><i class="fa-solid fa-rotate"></i> Refresh</button>
+      <button class="text-btn" type="button" id="lvRefresh"><i class="fa-solid fa-rotate"></i> <span data-ko="새로고침">Refresh</span></button>
     </div>
     <div class="lv-grid" id="lvGrid"></div>
     <p class="lv-legend">
-      <span><i class="lv-sw util"></i>GPU utilization</span>
-      <span><i class="lv-sw mem"></i>Memory used</span>
-      <span><span class="lv-flag">Not reserved</span> in use without a reservation</span>
+      <span><i class="lv-sw util"></i><span data-ko="GPU 사용률">GPU utilization</span></span>
+      <span><i class="lv-sw mem"></i><span data-ko="메모리 사용량">Memory used</span></span>
+      <span data-ko="<span class='lv-flag'>예약 없음</span> 예약 없이 사용 중"><span class="lv-flag">Not reserved</span> in use without a reservation</span>
     </p>
+  </div>
+</div>
+<!-- ===================== 연구실 규칙 탭 (내용은 여기서 직접 수정) ===================== -->
+<div data-view="rules" hidden>
+  <section class="hero wrap">
+    <h1 data-ko="연구실 규칙">Lab Rules</h1>
+    <p data-ko="GPU 서버를 쓰는 모든 구성원이 지켜야 하는 규칙입니다. 공통 규칙과 서버 종류별 규칙으로 나뉩니다.">Rules every lab member follows when using the GPU servers: common rules, plus rules for each kind of server.</p>
+  </section>
+  <div class="wrap ru-page">
+    <div class="seg" id="ruleTabs">
+      <button type="button" data-rt="common" class="on" data-ko="공통">Common</button>
+      <button type="button" data-rt="local" data-ko="로컬 서버">Local servers</button>
+      <button type="button" data-rt="external" data-ko="외부 서버 (H200)">External servers (H200)</button>
+    </div>
+
+    <!-- ---------- 공통 ---------- -->
+    <article class="card ru-card" data-rule-panel="common">
+      <div data-lang="ko">
+        <h2><span class="n">1</span>계정</h2>
+        <ul>
+          <li>예약 계정은 관리자가 만들어 드리며, 스스로 가입할 수 없습니다.</li>
+          <li>계정은 <b>1인 1계정</b>이며, 다른 사람에게 빌려주거나 다른 사람 계정으로 예약할 수 없습니다.</li>
+          <li>처음 받은 비밀번호는 본인만 알고 있어야 하며, 변경하려면 관리자에게 요청합니다.</li>
+          <li>졸업으로 연구실을 떠나면 계정은 삭제됩니다.</li>
+        </ul>
+        <h2><span class="n">2</span>예약 없이 사용 금지</h2>
+        <ul>
+          <li><span class="ru-tbd">2026년 11월 xx일</span>부로 예약 없이 GPU를 사용할 수 없습니다.</li>
+          <li>로컬 서버는 직접 예약하고, 외부 서버(H200)는 관리자 배정을 받아야 합니다. 자세한 방법은 각 탭을 참고하세요.</li>
+        </ul>
+        <h2><span class="n">3</span>패널티</h2>
+        <ul>
+          <li>본인 예약이 아닌 GPU를 사용하는 경우 <span class="ru-pen">−1</span></li>
+          <li>예약 시간이 끝났는데도 GPU를 계속 쓰는 경우 <span class="ru-pen">−1</span>
+            <ul><li>서버 관리자에 의해 강제 종료될 수 있습니다.</li></ul></li>
+          <li>다른 사람이 쓰는 GPU 메모리에 같이 올리는 경우 <span class="ru-pen">−1</span></li>
+        </ul>
+      </div>
+      <div data-lang="en">
+        <h2><span class="n">1</span>Accounts</h2>
+        <ul>
+          <li>Reservation accounts are created by the admin. You cannot sign up yourself.</li>
+          <li><b>One account per person.</b> Do not lend your account or reserve with someone else's.</li>
+          <li>Keep your initial password to yourself. To change it, ask the admin.</li>
+          <li>Accounts are deleted when you leave the lab after graduation.</li>
+        </ul>
+        <h2><span class="n">2</span>No use without a reservation</h2>
+        <ul>
+          <li>From <span class="ru-tbd">Nov xx, 2026</span>, GPUs may not be used without a reservation.</li>
+          <li>Local servers are reserved by yourself; external servers (H200) are assigned by the admin. See each tab for how.</li>
+        </ul>
+        <h2><span class="n">3</span>Penalties</h2>
+        <ul>
+          <li>Using a GPU that is not reserved for you <span class="ru-pen">−1</span></li>
+          <li>Keeping a GPU after your reservation has ended <span class="ru-pen">−1</span>
+            <ul><li>The server admin may kill the job.</li></ul></li>
+          <li>Loading onto GPU memory someone else is using <span class="ru-pen">−1</span></li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- ---------- 로컬 서버 ---------- -->
+    <article class="card ru-card" data-rule-panel="local" hidden>
+      <div data-lang="ko">
+        <p class="ru-note">Server 1, Server 2에 적용됩니다.</p>
+        <h2><span class="n">1</span>예약 원칙</h2>
+        <ul>
+          <li><a href="#servers">예약</a> 탭에서 로그인한 뒤 서버, GPU 장수, 사용 시간(시간 단위)을 입력합니다.</li>
+          <li>시스템이 가장 빠른 시작 시각과 GPU 번호를 자동으로 배정하고 바로 확정합니다.
+            <ul><li>예약하면 예상 사용 시작 시각이 화면에 표시됩니다.</li><li>신청 전에 폼 아래에서 장수별로 언제 시작할 수 있는지 미리 볼 수 있습니다.</li></ul></li>
+          <li>확정된 시작 시각은 다른 사람의 신청이나 취소로 바뀌지 않습니다.</li>
+          <li>교수님께서 요청한 매우 긴급한 사안(학회 데드라인, 리부탈 등)의 경우 예약이 취소될 수 있습니다.</li>
+        </ul>
+        <h2><span class="n">2</span>예약 한도</h2>
+        <ul>
+          <li>한 번 신청은 <b>GPU 장수 × 사용 시간 ≤ 96 GPU-시간</b>
+            <ul><li>1장 96시간, 2장 48시간, 3장 32시간, 4장 24시간 …</li></ul></li>
+          <li>서버마다 <b>사용 중 1건 + 대기 1건</b>까지 가질 수 있습니다.</li>
+          <li>같은 서버에서 사용 중이면, 다음 예약은 지금 예약이 끝난 뒤로 잡힙니다.</li>
+          <li>다른 서버는 동시에 사용할 수 있습니다.</li>
+        </ul>
+        <h2><span class="n">3</span>취소와 반납</h2>
+        <p>본인 예약은 Schedule에서 언제든 취소하거나 반납할 수 있습니다.</p>
+        <ul>
+          <li><b>시작 전 · Cancel</b>: 예약이 없어지고, 사용 시간은 0으로 기록됩니다.</li>
+          <li><b>사용 중 · Release</b>: 종료 시각이 반납한 시각으로 바뀌어 GPU가 바로 비고, 반납 전까지 쓴 시간만 기록됩니다. 작업이 일찍 끝나면 바로 반납해 주세요.</li>
+          <li>반납하기 전에 그 GPU에서 돌던 프로세스를 모두 종료합니다. 반납 후에 남은 프로세스는 예약 없는 사용으로 봅니다.</li>
+          <li>반납해도 다른 사람이 이미 잡아 둔 예약은 앞당겨지지 않습니다. 빈 GPU는 그때부터 새로 신청하는 사람이 바로 쓸 수 있습니다.
+            <ul><li>취소·반납한 사람이 <code>#GPU_coordination</code> 슬랙 채널에 공유합니다. 이를 악용하지 말아 주세요.</li></ul></li>
+        </ul>
+      </div>
+      <div data-lang="en">
+        <p class="ru-note">Applies to Server 1 and Server 2.</p>
+        <h2><span class="n">1</span>How reservations work</h2>
+        <ul>
+          <li>Log in on the <a href="#servers">Reservation</a> tab and enter the server, number of GPUs, and hours.</li>
+          <li>The system assigns the earliest start time and the GPU numbers and confirms right away.
+            <ul><li>After you reserve, the expected start time is shown on screen.</li><li>Below the form you can see when each GPU count could start before you submit.</li></ul></li>
+          <li>A confirmed start time does not move when others reserve or cancel.</li>
+          <li>For very urgent matters requested by the professor (conference deadlines, rebuttals, etc.), reservations may be cancelled.</li>
+        </ul>
+        <h2><span class="n">2</span>Limits</h2>
+        <ul>
+          <li>One request: <b>GPUs × hours ≤ 96 GPU-hours</b>
+            <ul><li>1 GPU for 96 h, 2 for 48 h, 3 for 32 h, 4 for 24 h …</li></ul></li>
+          <li>Per server you can hold <b>1 running + 1 waiting</b> reservation.</li>
+          <li>If you are using a server, your next reservation there starts after the current one ends.</li>
+          <li>You can use different servers at the same time.</li>
+        </ul>
+        <h2><span class="n">3</span>Cancel and release</h2>
+        <p>You can cancel or release your own reservation from the Schedule at any time.</p>
+        <ul>
+          <li><b>Before start · Cancel</b>: the reservation is removed and 0 hours are recorded.</li>
+          <li><b>In use · Release</b>: the end time becomes now, the GPUs free up immediately, and only the time used is recorded. Please release as soon as your job finishes.</li>
+          <li>Stop all your processes on those GPUs before releasing. Processes left after release count as use without a reservation.</li>
+          <li>Releasing does not move other people's reservations earlier. The freed GPUs go to whoever requests next.
+            <ul><li>Whoever cancels or releases shares it in the <code>#GPU_coordination</code> Slack channel. Do not abuse this.</li></ul></li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- ---------- 외부 서버 (H200) ---------- -->
+    <article class="card ru-card" data-rule-panel="external" hidden>
+      <div data-lang="ko">
+        <p class="ru-note">H200-alpha, H200-beta (각 8장)에 적용됩니다. 직접 예약할 수 없고 관리자가 배정합니다.</p>
+        <h2><span class="n">1</span>신청</h2>
+        <ul>
+          <li>사용하고 싶은 사람은 <code>#GPU_coordination</code> 슬랙 채널에 아래 내용을 올려 신청합니다.
+            <ul><li>원하는 GPU 수량</li><li>사용 기간</li><li>실험 내용</li></ul></li>
+        </ul>
+        <h2><span class="n">2</span>배정</h2>
+        <ul>
+          <li>관리자가 사용자, 기간, GPU 번호를 정해 사이트에 입력합니다.</li>
+          <li>배정 결과는 <a href="#servers">예약</a> 탭의 H200 카드와 Schedule에서 확인할 수 있습니다.</li>
+          <li>배정받은 GPU 번호와 기간 안에서만 사용합니다.</li>
+        </ul>
+        <h2><span class="n">3</span>반납</h2>
+        <ul>
+          <li>일찍 끝나면 Schedule에서 Release 하고, 프로세스를 모두 종료해 주세요.</li>
+          <li>공통 탭의 패널티 규칙이 똑같이 적용됩니다.</li>
+        </ul>
+      </div>
+      <div data-lang="en">
+        <p class="ru-note">Applies to H200-alpha and H200-beta (8 GPUs each). They cannot be reserved directly; the admin assigns them.</p>
+        <h2><span class="n">1</span>Requesting</h2>
+        <ul>
+          <li>Post a request in the <code>#GPU_coordination</code> Slack channel with:
+            <ul><li>how many GPUs</li><li>the period you need</li><li>what the experiment is</li></ul></li>
+        </ul>
+        <h2><span class="n">2</span>Assignment</h2>
+        <ul>
+          <li>The admin enters the user, period, and GPU numbers on the site.</li>
+          <li>Your assignment shows on the H200 cards in the <a href="#servers">Reservation</a> tab and in the Schedule.</li>
+          <li>Use only the assigned GPUs, only within the assigned period.</li>
+        </ul>
+        <h2><span class="n">3</span>Releasing</h2>
+        <ul>
+          <li>If you finish early, release it from the Schedule and stop all your processes.</li>
+          <li>The penalty rules on the Common tab apply here too.</li>
+        </ul>
+      </div>
+    </article>
   </div>
 </div>
 <!-- ===================== Report 탭 (오류·문제 신고 게시판, supabase/reports.sql) ===================== -->
 <div data-view="report" hidden>
   <section class="hero wrap">
-    <h1>Report</h1>
-    <p>Something not working? A GPU that stays busy, a reservation that looks wrong, a bug on this page. Post it here so lab members and admins can see it and follow up.</p>
+    <h1 data-ko="문제 신고">Report</h1>
+    <p data-ko="GPU가 계속 사용 중으로 나오거나, 예약이 이상하거나, 페이지에 오류가 있나요? 여기에 올리면 연구실 구성원과 관리자가 보고 처리합니다.">Something not working? A GPU that stays busy, a reservation that looks wrong, a bug on this page. Post it here so lab members and admins can see it and follow up.</p>
   </section>
   <div class="wrap rp-page">
     <div class="rp-bar">
@@ -879,42 +1104,81 @@ footer {
         <button type="button" data-f="in_progress">In progress</button>
         <button type="button" data-f="resolved">Resolved</button>
       </div>
-      <button class="text-btn strong" type="button" id="rpNew"><i class="fa-solid fa-plus"></i> New report</button>
+      <button class="text-btn strong" type="button" id="rpNew"><i class="fa-solid fa-plus"></i> <span data-ko="새 신고">New report</span></button>
     </div>
 
     <form class="card rp-form" id="rpForm" hidden>
-      <h3><i class="fa-regular fa-flag"></i> New report</h3>
+      <h3><i class="fa-regular fa-flag"></i> <span data-ko="새 신고">New report</span></h3>
       <div class="rp-form-row">
         <div class="field">
-          <label for="rpCategory">Category</label>
+          <label for="rpCategory" data-ko="분류">Category</label>
           <select id="rpCategory">
-            <option value="gpu">GPU / server problem</option>
-            <option value="reservation">Reservation problem</option>
-            <option value="bug">Website bug</option>
-            <option value="other">Other</option>
+            <option value="gpu" data-ko="GPU / 서버 문제">GPU / server problem</option>
+            <option value="reservation" data-ko="예약 문제">Reservation problem</option>
+            <option value="bug" data-ko="웹사이트 오류">Website bug</option>
+            <option value="other" data-ko="기타">Other</option>
           </select>
         </div>
         <div class="field">
-          <label for="rpServer">Server</label>
+          <label for="rpServer" data-ko="서버">Server</label>
           <select id="rpServer"></select>
         </div>
       </div>
       <div class="field">
-        <label for="rpTitle">Title</label>
-        <input id="rpTitle" maxlength="120" placeholder="e.g. GPU 3 on Server 2 stays at 100% with no process" required>
+        <label for="rpTitle" data-ko="제목">Title</label>
+        <input id="rpTitle" maxlength="120" placeholder="e.g. GPU 3 on Server 2 stays at 100% with no process" data-ko-ph="예: 서버 2의 GPU 3이 프로세스 없이 계속 100%" required>
       </div>
       <div class="field">
-        <label for="rpBody">Details</label>
-        <textarea id="rpBody" rows="5" maxlength="4000" placeholder="What happened, when, and what you expected. Error messages help."></textarea>
+        <label for="rpBody" data-ko="내용">Details</label>
+        <textarea id="rpBody" rows="5" maxlength="4000" placeholder="What happened, when, and what you expected. Error messages help." data-ko-ph="무슨 일이, 언제 있었고, 원래 어떻게 되어야 했는지 적어 주세요. 오류 메시지가 있으면 도움이 됩니다."></textarea>
       </div>
       <div class="rp-form-actions">
-        <button class="text-btn" type="button" id="rpCancel">Cancel</button>
-        <button class="text-btn strong" type="submit" id="rpSubmit"><i class="fa-solid fa-paper-plane"></i> Post report</button>
+        <button class="text-btn" type="button" id="rpCancel" data-ko="취소">Cancel</button>
+        <button class="text-btn strong" type="submit" id="rpSubmit"><i class="fa-solid fa-paper-plane"></i> <span data-ko="올리기">Post report</span></button>
       </div>
       <div class="form-msg" id="rpMsg" role="status"></div>
     </form>
 
     <div class="card rp-board" id="rpList"></div>
+  </div>
+</div>
+<!-- ===================== Admin 탭 (관리자만 보임, supabase/admin_access.sql) ===================== -->
+<div data-view="admin" hidden>
+  <section class="hero wrap">
+    <h1 data-ko="관리자">Admin</h1>
+    <p data-ko="구성원에게 H200 GPU를 배정하고, 사람마다 보고 쓸 수 있는 서버를 정합니다.">Assign H200 GPUs to members, and choose which servers each member can see and use.</p>
+  </section>
+  <div class="wrap ad-page">
+    <div class="card ad-assign">
+      <div class="st-board-head"><h2><i class="fa-solid fa-user-shield"></i> <span data-ko="GPU 배정">Assign GPUs</span> <small class="st-count" data-ko="H200 서버 · 사용자가 직접 신청할 수 없음">H200 servers · users can't request these themselves</small></h2></div>
+      <form id="asForm" class="as-form">
+        <div class="as-grid">
+          <div class="field"><label for="asServer" data-ko="서버">Server</label><select id="asServer"></select></div>
+          <div class="field"><label for="asUser" data-ko="사용자">User</label><select id="asUser"><option value="">Select a user</option></select></div>
+          <div class="field"><label for="asStart" data-ko="시작 (한국 시간)">Start (KST)</label><input id="asStart" type="datetime-local" required></div>
+          <div class="field"><label for="asEnd" data-ko="종료 (한국 시간)">End (KST)</label><input id="asEnd" type="datetime-local" required></div>
+        </div>
+        <div class="field">
+          <label>GPU <small class="as-hint" data-ko="회색 = 이 기간에 이미 다른 사람에게 배정됨">Greyed out = already assigned to someone in this period</small></label>
+          <div class="as-gpus" id="asGpus"></div>
+        </div>
+        <div class="as-actions">
+          <span class="form-msg" id="asMsg" role="status"></span>
+          <button class="text-btn strong" type="submit" id="asSubmit"><i class="fa-solid fa-check"></i> <span data-ko="배정">Assign</span></button>
+        </div>
+      </form>
+      <div class="as-list" id="asList"></div>
+    </div>
+
+    <div class="card st-board">
+      <div class="st-board-head">
+        <h2><span data-ko="서버 권한">Server access</span> <small class="st-count" id="adCount"></small></h2>
+        <small class="ad-sub" data-ko="체크를 뺀 서버는 그 사람의 예약·GPU 현황 탭에서 사라지고, 직접 신청도 거부됩니다. 누르는 즉시 저장됩니다.">Unticked servers are hidden from that member's Reservation and GPU Live tabs, and their own requests there are refused. Changes save right away.</small>
+        <input id="adSearch" type="search" placeholder="Search user" data-ko-ph="사용자 검색" aria-label="Search user">
+      </div>
+      <div class="st-table-wrap" id="adTable"></div>
+    </div>
+    <p class="ad-note" data-ko="관리자는 Supabase SQL Editor에서 추가합니다 (<code>supabase/admin_access.sql</code> 참고). 권한을 바꿔도 이미 잡힌 예약은 그대로입니다.">Admins are added in the Supabase SQL Editor (see <code>supabase/admin_access.sql</code>). Existing reservations are not affected by a change.</p>
   </div>
 </div>
 </main>
@@ -1009,6 +1273,10 @@ const SHOW_HOST = true;
 const SERVERS = [
   { no: 1, gpus: [{ model: "L40S",         count: 8 }], host: "143.248.92.14", status: "available" },
   { no: 2, gpus: [{ model: "RTX PRO 6000", count: 4 }], host: "143.248.92.81", status: "available" },
+  { no: 3, gpus: [{ model: "RTX PRO 6000", count: 8 }], host: "143.248.91.41", status: "available", liveOnly: true },   // GPU Live에만 보임, 예약 없음
+  // 관리자 배정 서버: Reservation 탭에 보이지만 신청은 안 받음. 관리자가 Admin 탭에서 사용자·GPU·기간을 정함. GPU Live 연결 없음
+  { no: 4, name: "H200-alpha", gpus: [{ model: "H200", count: 8 }], status: "available", assigned: true },
+  { no: 5, name: "H200-beta",  gpus: [{ model: "H200", count: 8 }], status: "available", assigned: true },
 ];
 
 // 대기 중 요청 — { user, server, start, end, gpu }
@@ -1034,11 +1302,11 @@ const MONITOR = {
 // 화면 문구 (한국어 / 영어)
 const I18N = {
   ko: {
-    "nav.servers": "서버", "nav.guide": "예약 방법", "nav.rules": "규칙", "nav.stats": "통계", "nav.gpuLive": "GPU 현황",
+    "nav.servers": "예약", "nav.guide": "예약 방법", "nav.rules": "연구실 규칙", "nav.stats": "통계", "nav.gpuLive": "GPU 현황",
     "aria.menu": "메뉴 열기", "aria.theme": "다크 모드 전환", "copy": "복사",
 
     "hero.title": "GPU 서버 예약",
-    "hero.desc": "현재 GPU 상황과 예약 페이지입니다. 자세한 사항은 <a href=\"#\" data-link=\"policy\">Server Policy</a>를 참고하세요.",
+    "hero.desc": "현재 GPU 상황과 예약 페이지입니다. 예약 전에 <a href=\"#rules\">연구실 규칙</a>을 꼭 읽어 주세요.",
     "stat.servers": "전체 서버", "stat.gpus": "전체 GPU",
 
     "status.title": "서버 상태", "filter.all": "전체",
@@ -1066,8 +1334,8 @@ const I18N = {
     "form.gpuCount": "GPU 개수", "form.hours": "사용 시간",
     "form.maxHours": "GPU {g}장이면 최대 {h}시간 · 한 요청당 96 GPU·시간",
     "form.earliest": "가장 빠른 시작 · 누르면 채워짐", "form.now": "지금",
-    "form.startsNow": "지금 신청하면 <b>바로 시작</b>", "form.availTitle": "GPU 장수별 시작 가능 시각", "form.startsAt": "<b>{t}</b>에 시작 (약 {h}시간 뒤)",
-    "form.scheduled": "확정: Server {s} · GPU {ids} · {start} → {end}",
+    "form.startsNow": "지금 신청하면 <b>바로 시작</b>", "form.availTitle": "이 서버에서 비어 있는 GPU · 장수별", "form.startsAt": "<b>{t}</b>에 시작 (약 {h}시간 뒤)",
+    "form.scheduled": "확정: 서버 {s} · GPU {ids} · {start} → {end}",
     "form.errLimit": "한 요청은 96 GPU·시간까지입니다 (1×96h, 2×48h, 3×32h, 4×24h).",
     "sched.start": "시작", "sched.end": "종료", "sched.time": "시간", "sched.running": "사용 중", "sched.upcoming": "예정", "sched.you": "나", "req.running": "사용 중", "req.scheduled": "예정",
     "req.release": "반납", "req.confirmRelease": "지금 GPU를 반납할까요? 예약이 바로 끝납니다.",
@@ -1086,7 +1354,7 @@ const I18N = {
     "form.errOrder": "종료일은 시작일과 같거나 그 이후여야 합니다.", "form.errPast": "시작일이 지났습니다.",
     "form.errGpus": "이 서버의 GPU는 {n}장입니다.", "form.errHours": "사용 시간은 1 이상의 정수로 입력하세요.", "form.errMaint": "점검 중인 서버입니다.",
     "pending.status": "상태", "pending.hours": "시간", "pending.requested": "신청 시각", "req.pending": "대기", "req.approved": "승인",
-    "req.cancel": "취소", "req.confirmCancel": "이 예약을 취소할까요?",
+    "req.cancel": "취소", "req.confirmCancel": "이 예약을 취소할까요? 아직 시작 전이라 예약이 삭제됩니다.",
     "pending.title": "예약 현황", "pending.user": "사용자", "pending.server": "서버", "pending.period": "기간",
     "pending.empty": "예정된 예약이 없습니다.",
 
@@ -1114,14 +1382,14 @@ const I18N = {
     "foot.links": "링크", "foot.contact": "연락처",
 
     "stats.title": "통계",
-    "stats.desc": "연구실 GPU 서버의 예약 기록입니다. GPU-일 기준으로 셉니다 (GPU 1장을 하루 예약 = 1 GPU-일).",
+    "stats.desc": "예약 시스템 기준 GPU 사용량입니다. GPU-시간으로 셉니다 (GPU 1장을 1시간 = 1 GPU-시간).",
   },
   en: {
     "nav.servers": "Reservation", "nav.guide": "How to Reserve", "nav.rules": "Lab Rules", "nav.stats": "Statistics", "nav.gpuLive": "GPU Live",
     "aria.menu": "Open menu", "aria.theme": "Toggle dark mode", "copy": "Copy",
 
     "hero.title": "GPU Server Reservation",
-    "hero.desc": "Current GPU status and reservations. For details, see <a href=\"#\" data-link=\"policy\">Server Policy</a>.",
+    "hero.desc": "Current GPU status and reservations. Please read the <a href=\"#rules\">Lab Rules</a> before reserving.",
     "stat.servers": "Servers", "stat.gpus": "Total GPUs",
 
     "status.title": "Server Status", "filter.all": "All",
@@ -1209,10 +1477,11 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const pad = n => String(n).padStart(2, "0");
 
-// 페이지 언어: "en" 고정 (한국어로 바꾸려면 "ko")
-let lang = "en";
+// 페이지 언어: 위 오른쪽 한/EN 버튼으로 바꿈 (브라우저에 기억). 기본은 영어
+let lang = (() => { try { return localStorage.getItem("lang") === "ko" ? "ko" : "en"; } catch (e) { return "en"; } })();
 let currentFilter = "all";
 const t = key => (I18N[lang] && I18N[lang][key]) ?? I18N.ko[key] ?? key;
+const L = (en, ko) => lang === "ko" ? ko : en;   // 코드 안 문구: L("English", "한국어")
 const pick = v => (v && typeof v === "object") ? (v[lang] ?? v.ko ?? "") : (v ?? "");
 
 /* ---------- 실시간 GPU 상태 (monitor/collect.py가 올린 status.json) ---------- */
@@ -1229,7 +1498,7 @@ function liveFor(s) {
 
 async function fetchLive() {
   if (liveSample()) {
-    await Promise.all(SERVERS.map(async s => {
+    await Promise.all(SERVERS.filter(hasLive).map(async s => {
       try {
         const res = await fetch(`monitor/sample/server-${s.no}.json`, { cache: "no-store" });
         if (!res.ok) throw new Error(res.status);
@@ -1253,9 +1522,9 @@ let LIVE_READY = false;   // true: gpu_status를 읽음 / "error": 테이블이 
 function ago(ms) {
   const m = Math.round((Date.now() - ms) / 60000);
   if (m < 1) return t("live.now");
-  if (m < 60) return `${m} min ${t("live.ago")}`;
-  if (m < 48 * 60) return `${Math.round(m / 60)} h ${t("live.ago")}`;
-  return `${Math.round(m / 1440)} d ${t("live.ago")}`;
+  if (m < 60) return L(`${m} min ago`, `${m}분 전`);
+  if (m < 48 * 60) return L(`${Math.round(m / 60)} h ago`, `${Math.round(m / 60)}시간 전`);
+  return L(`${Math.round(m / 1440)} d ago`, `${Math.round(m / 1440)}일 전`);
 }
 
 // 지금 예약으로 배정돼 있는 GPU 번호들 (DB 연결 시)
@@ -1328,18 +1597,19 @@ function renderLive() {
   const sample = liveSample();
   let busy = 0, total = 0, utilSum = 0, utilN = 0;
 
-  grid.innerHTML = SERVERS.map(s => {
+  // 관리자가 권한을 준 서버만 (canUse — Admin 탭)
+  grid.innerHTML = SERVERS.filter(s => canUse(s) && hasLive(s)).map(s => {
     const l = LIVE[s.no], live = liveFor(s);
     const head = `<div class="lv-head">
-        <h2>Server ${s.no}<small>${esc(s.gpus.map(g => `${g.model} × ${g.count}`).join(", "))}</small></h2>
-        ${live ? `<span class="lv-upd" title="${ago(l.at)}"><i class="dot"></i>Updated ${kstFull(l.at)}</span>`
-               : `<span class="lv-upd off"><i class="dot"></i>${l?.at ? `No signal · last ${kstFull(l.at)}` : "No signal"}</span>`}
+        <h2>${esc(srvName(s.no))}<small>${esc(s.gpus.map(g => `${g.model} × ${g.count}`).join(", "))}${s.liveOnly ? L(" · no reservations", " · 예약 없음") : ""}</small></h2>
+        ${live ? `<span class="lv-upd" title="${ago(l.at)}"><i class="dot"></i>${L("Updated", "업데이트")} ${kstFull(l.at)}</span>`
+               : `<span class="lv-upd off"><i class="dot"></i>${l?.at ? L(`No signal · last ${kstFull(l.at)}`, `신호 없음 · 마지막 ${kstFull(l.at)}`) : L("No signal", "신호 없음")}</span>`}
       </div>`;
-    if (s.status === "maintenance") return `<div class="card lv-srv">${head}<div class="lv-empty">Under maintenance.</div></div>`;
+    if (s.status === "maintenance") return `<div class="card lv-srv">${head}<div class="lv-empty">${L("Under maintenance.", "점검 중입니다.")}</div></div>`;
     if (!live) {
-      const why = !sb && !sample ? "The reservation database is not connected."
-        : LIVE_READY === "error" ? "GPU Live is not set up in the database yet (run <code>supabase/gpu_live.sql</code>)."
-        : `No update from this server in the last ${MONITOR.staleMinutes} minutes. Check that <code>collect.py</code> is running on it.`;
+      const why = !sb && !sample ? L("The reservation database is not connected.", "예약 DB가 연결되어 있지 않습니다.")
+        : LIVE_READY === "error" ? L("GPU Live is not set up in the database yet (run <code>supabase/gpu_live.sql</code>).", "GPU 현황이 아직 DB에 설정되지 않았습니다 (<code>supabase/gpu_live.sql</code> 실행).")
+        : L(`No update from this server in the last ${MONITOR.staleMinutes} minutes. Check that <code>collect.py</code> is running on it.`, `최근 ${MONITOR.staleMinutes}분 동안 이 서버에서 소식이 없습니다. 서버에서 <code>collect.py</code>가 돌고 있는지 확인하세요.`);
       return `<div class="card lv-srv">${head}<div class="lv-empty">${why}</div></div>`;
     }
     const resNow = new Map();   // GPU 번호 → 지금 예약자
@@ -1352,37 +1622,37 @@ function renderLive() {
       // 계정 옆에 연속 사용 시간 (DB가 기록한 since 기준. 측정을 시작한 뒤부터만 있음)
       const users = (g.users || []).map(u => {
         const st = g.since?.[u];
-        return `<code${st ? ` data-tip-html="${esc(`<b>${esc(u)}</b> running since<br>${kstFull(Date.parse(st))}`)}"` : ""}>${esc(u)}${st ? `<span class="lv-dur"><i class="fa-regular fa-clock"></i> ${dur(Date.now() - Date.parse(st))}</span>` : ""}</code>`;
+        return `<code${st ? ` data-tip-html="${esc(`<b>${esc(u)}</b> ${L("running since", "사용 시작")}<br>${kstFull(Date.parse(st))}`)}"` : ""}>${esc(u)}${st ? `<span class="lv-dur"><i class="fa-regular fa-clock"></i> ${dur(Date.now() - Date.parse(st))}</span>` : ""}</code>`;
       }).join(" ");
       const busyFor = !users && g.inUse && g.busySince ? ` · ${dur(Date.now() - Date.parse(g.busySince))}` : "";
-      const res = r ? `<span class="lv-res" data-tip-html="${esc(`Reserved by <b>${esc(r.username)}</b><br>until ${kstStamp(r.end_at)}`)}"><small>Reserved</small>${userDot(r.username)}${esc(r.username)}</span>`
-        : g.inUse && sb ? `<span class="lv-res"><span class="lv-flag">Not reserved</span></span>` : "";
+      const res = r ? `<span class="lv-res" data-tip-html="${esc(L(`Reserved by <b>${esc(r.username)}</b><br>until ${kstStamp(r.end_at)}`, `예약자 <b>${esc(r.username)}</b><br>${kstStamp(r.end_at)}까지`))}"><small>${L("Reserved", "예약")}</small>${userDot(r.username)}${esc(r.username)}</span>`
+        : g.inUse && sb && reservable(s) ? `<span class="lv-res"><span class="lv-flag">${L("Not reserved", "예약 없음")}</span></span>` : "";
       const meta = [
         g.temp != null ? `${Math.round(g.temp)}°C` : null,
         g.power != null ? `${Math.round(g.power)} W` : null,
-        g.inUse ? (users ? `<span class="lv-who"><i class="fa-regular fa-user"></i>${users}</span>` : `${g.procs || 0} process${g.procs === 1 ? "" : "es"}${busyFor}`) : "idle",
+        g.inUse ? (users ? `<span class="lv-who"><i class="fa-regular fa-user"></i>${users}</span>` : L(`${g.procs || 0} process${g.procs === 1 ? "" : "es"}`, `프로세스 ${g.procs || 0}개`) + busyFor) : L("idle", "유휴"),
       ].filter(Boolean).join(`<span class="sep">·</span>`);
       return `<div class="lv-gpu ${g.inUse ? "busy" : "idle"}">
           <div class="lv-idx">${g.index}</div>
-          <div class="lv-meter util" data-tip-html="${esc(`GPU ${g.index} · ${esc(g.name || "")}<br>Utilization ${g.util ?? "–"}%`)}">
+          <div class="lv-meter util" data-tip-html="${esc(`GPU ${g.index} · ${esc(g.name || "")}<br>${L("Utilization", "사용률")} ${g.util ?? "–"}%`)}">
             <div class="track"><div style="width:${g.util || 0}%"></div></div><b>${g.util ?? "–"}%</b></div>
-          <div class="lv-meter mem" data-tip-html="${esc(`Memory ${gb(g.memUsed)} / ${gb(g.memTotal)} GB`)}">
+          <div class="lv-meter mem" data-tip-html="${esc(`${L("Memory", "메모리")} ${gb(g.memUsed)} / ${gb(g.memTotal)} GB`)}">
             <div class="track"><div style="width:${memPct}%"></div></div><b>${gb(g.memUsed)} / ${gb(g.memTotal)} GB</b></div>
           <div class="lv-meta">${meta}${res}</div>
         </div>`;
     }).join("");
     return `<div class="card lv-srv">${head}<div class="lv-rows">${rows}</div></div>`;
-  }).join("");
+  }).join("") || `<div class="card st-empty">${L("No servers are available for your account. Ask an admin.", "이 계정으로 볼 수 있는 서버가 없습니다. 관리자에게 문의하세요.")}</div>`;
 
   $("#lvSummary").innerHTML = total
-    ? `<span class="lv-pill"><b>${busy}</b> / ${total} GPUs busy</span>
-       <span class="lv-pill"><b>${total - busy}</b> idle</span>
-       <span class="lv-pill">avg util <b>${utilN ? Math.round(utilSum / utilN) : 0}%</b></span>`
+    ? `<span class="lv-pill"><b>${busy}</b> / ${total} ${L("GPUs busy", "GPU 사용 중")}</span>
+       <span class="lv-pill"><b>${total - busy}</b> ${L("idle", "유휴")}</span>
+       <span class="lv-pill">${L("avg util", "평균 사용률")} <b>${utilN ? Math.round(utilSum / utilN) : 0}%</b></span>`
     : "";
 }
 
 function renderStats() {
-  const sum = key => SERVERS.reduce((a, s) => a + gpuCounts(s)[key], 0);
+  const sum = key => SERVERS.filter(s => canUse(s) && reservable(s)).reduce((a, s) => a + gpuCounts(s)[key], 0);
   const items = [
     [sum("total"), t("stat.gpus"), ""],
     [sum("available"), t("st.available"), "st-available"],
@@ -1399,6 +1669,7 @@ function fmt(dt) {
 
 function renderServers() {
   $("#serverGrid").innerHTML = SERVERS
+    .filter(s => canUse(s) && reservable(s))
     .filter(s => currentFilter === "all" || statusOf(s) === currentFilter)
     .map(s => {
       const st = statusOf(s);
@@ -1413,14 +1684,14 @@ function renderServers() {
       return `
         <article class="card srv st-${st}${sb ? " clickable" : ""}" data-server="${s.no}"${sb ? ` tabindex="0" role="button"` : ""}>
           <div class="srv-head">
-            <div class="srv-no"><small>Server</small>${s.no}</div>
+            <div class="srv-no${s.name ? " named" : ""}"><small>${L("Server", "서버")}</small>${s.name ? esc(s.name) : s.no}</div>
             <span class="badge">${t("st." + st)}</span>
           </div>
           <div class="gpus">${s.gpus.map(g => `<span class="gpu">${esc(g.model)} × ${esc(g.count)}</span>`).join("")}</div>
           ${SHOW_HOST && s.host ? `<div class="period"><i class="fa-solid fa-server"></i> <code>${esc(s.host)}</code></div>` : ""}
           ${s.status !== "maintenance" && s.status !== "slurm" ? (c => `<div class="period"><i class="fa-solid fa-microchip"></i> <b>${c.available}</b> / ${c.total} ${t("srv.free")}</div>`)(gpuCounts(s)) : ""}
           ${liveBlock(s)}
-          ${detail}
+          ${s.assigned ? `<div class="period"><i class="fa-solid fa-user-shield"></i> ${L("Assigned by admin", "관리자 배정")}</div>` : detail}
           ${sb && s.status !== "slurm" ? `<div class="period card-more">${t("card.more")} <i class="fa-solid fa-chevron-right"></i></div>` : ""}
         </article>`;
     }).join("") || `<div class="hint">${t("srv.none")}</div>`;
@@ -1439,7 +1710,7 @@ function kstStamp(iso) {
 function startLabel(iso) {
   const ms = Date.parse(iso);
   if (ms <= Date.now() + 60000) return t("form.now");
-  const wd = new Date(ms).toLocaleDateString("en-US", { timeZone: "Asia/Seoul", weekday: "short" });
+  const wd = new Date(ms).toLocaleDateString(lang === "ko" ? "ko-KR" : "en-US", { timeZone: "Asia/Seoul", weekday: "short" });
   return `${wd} ${kstStamp(iso)}`;
 }
 const gpuIdLabel = arr => "#" + arr.join(",");
@@ -1448,7 +1719,7 @@ function renderFormOptions() {
   const sel = $("#server");
   const keep = sel.value;
   sel.innerHTML = `<option value="">${esc(t("form.select"))}</option>`;
-  SERVERS.filter(s => s.status !== "slurm").forEach(s => {
+  SERVERS.filter(s => s.status !== "slurm" && canUse(s) && selfServe(s)).forEach(s => {
     const o = document.createElement("option");
     o.value = s.no;
     o.textContent = `Server ${s.no} · ${s.gpus.map(g => `${g.model} × ${g.count}`).join(", ")}${s.status === "maintenance" ? ` (${t("form.maint")})` : ""}`;
@@ -1472,7 +1743,7 @@ function renderPending() {
 
   const row = p => `
     <div class="sched-row${p.mine ? " mine" : ""}${p.running ? " running" : ""}">
-      <div class="sr-gpu"><b>S${esc(p.server)}</b><span>${esc(p.ids)}</span></div>
+      <div class="sr-gpu"><b>${esc(srvShort(p.server))}</b><span>${esc(p.ids)}</span></div>
       <div class="sr-main">
         <div class="sr-user">${esc(p.user)}${p.mine ? ` <em>${t("sched.you")}</em>` : ""}${p.hours ? `<span class="sr-h">${p.hours}h</span>` : ""}</div>
         <div class="sr-time"><span>${esc(p.start ?? "")}</span> <span>→ ${esc(p.end ?? "")}</span></div>
@@ -1492,7 +1763,7 @@ function renderPending() {
 
 /* ---------- Statistics (DB 예약으로 계산) ---------- */
 let statsPeriod = "month";                 // "month" | "all"
-let statsSort = { key: "used", dir: -1 };
+let statsSort = { key: "month", dir: -1 };
 let statsQuery = "";
 const HOUR = 3600000;
 const num = n => (Math.round(n * 10) / 10).toLocaleString("en-US");
@@ -1509,28 +1780,29 @@ function usedHours(r, a, b) {
 
 function renderUsage() {
   if (!$("#stKpis")) return;
-  const now = Date.now(), rows = statsRows();
-  const first = rows.length ? Math.min(...rows.map(r => Date.parse(r.start_at))) : now;
-  const a = statsPeriod === "month" ? monthStartKST() : Math.min(first, now);
+  const now = Date.now(), rows = statsRows().filter(r => !STATS_HIDDEN.has(r.username));   // 관리자 계정은 Statistics에서 뺌
+  // 초기화(reset_statistics.sql)를 했으면 그 시각 전의 사용은 세지 않음
+  const first = Math.max(rows.length ? Math.min(...rows.map(r => Date.parse(r.start_at))) : now, STATS_FROM);
+  const a = Math.max(statsPeriod === "month" ? monthStartKST() : Math.min(first, now), STATS_FROM);
   document.querySelectorAll("#stPeriod button").forEach(b => b.classList.toggle("on", b.dataset.p === statsPeriod));
   $("#stAsOf").textContent = (statsPeriod === "month"
-    ? new Date().toLocaleDateString("en-US", { timeZone: "Asia/Seoul", month: "long", year: "numeric" })
-    : rows.length ? `Since ${new Date(first).toLocaleDateString("en-US", { timeZone: "Asia/Seoul", month: "short", day: "numeric", year: "numeric" })}` : "All time")
-    + ` · updated ${kstStamp(new Date(now).toISOString())}`;
+    ? new Date().toLocaleDateString(lang === "ko" ? "ko-KR" : "en-US", { timeZone: "Asia/Seoul", month: "long", year: "numeric" })
+    : rows.length || STATS_FROM ? (d => L(`Since ${d}`, `${d}부터`))(new Date(Math.min(first, now)).toLocaleDateString(lang === "ko" ? "ko-KR" : "en-US", { timeZone: "Asia/Seoul", month: "short", day: "numeric", year: "numeric" })) : L("All time", "전체"))
+    + ` · ${L("updated", "업데이트")} ${kstStamp(new Date(now).toISOString())}`;
 
   if (!sb) {
-    const msg = `<div class="st-empty">Statistics appear once the reservation database is connected.</div>`;
+    const msg = `<div class="st-empty">${L("Statistics appear once the reservation database is connected.", "예약 DB가 연결되면 통계가 나옵니다.")}</div>`;
     $("#stKpis").innerHTML = msg; $("#stTable").innerHTML = "";
     return;
   }
 
   if (!HIST_AT) {
-    const msg = `<div class="st-empty">Loading…</div>`;
+    const msg = `<div class="st-empty">${L("Loading…", "불러오는 중…")}</div>`;
     $("#stKpis").innerHTML = msg; $("#stTable").innerHTML = "";
     return;
   }
   const span = Math.max(0, now - a) / HOUR;
-  const totalGpus = SERVERS.reduce((x, s) => x + gpuCounts(s).total, 0);
+  const totalGpus = SERVERS.filter(reservable).reduce((x, s) => x + gpuCounts(s).total, 0);
   const totalUsed = rows.reduce((x, r) => x + usedHours(r, a, now), 0);
   const started = rows.filter(r => { const t0 = Date.parse(r.start_at); return t0 >= a && t0 <= now; });
   const running = rows.filter(isRunning);
@@ -1539,78 +1811,77 @@ function renderUsage() {
   const util = totalGpus && span ? totalUsed / (totalGpus * span) * 100 : 0;
 
   const kpis = [
-    ["fa-solid fa-microchip", "GPU-hours used", num(totalUsed), "h", `${Math.round(util)}% of capacity`],
-    ["fa-regular fa-calendar-check", "Reservations", started.length, "", "started in this period"],
-    ["fa-solid fa-users", "Active users", activeUsers, MEMBERS.length ? `/ ${MEMBERS.length}` : "", "used at least one GPU"],
-    ["fa-solid fa-bolt", "GPUs in use now", running.reduce((x, r) => x + r.gpus, 0), `/ ${totalGpus}`, `${running.length} running`],
-    ["fa-regular fa-hourglass-half", "Upcoming", upcoming.length, "", upcoming.length ? `next: ${startLabel(upcoming[0].start_at)}` : "nothing scheduled"],
+    ["fa-solid fa-microchip", L("GPU-hours used", "사용한 GPU-시간"), num(totalUsed), "h", L(`${Math.round(util)}% of capacity`, `전체 용량의 ${Math.round(util)}%`)],
+    ["fa-regular fa-calendar-check", L("Reservations", "예약"), started.length, "", L("started in this period", "이 기간에 시작")],
+    ["fa-solid fa-users", L("Active users", "사용한 사람"), activeUsers, MEMBERS.length ? `/ ${MEMBERS.length}` : "", L("used at least one GPU", "GPU를 한 번 이상 사용")],
+    ["fa-solid fa-bolt", L("GPUs in use now", "지금 사용 중인 GPU"), running.reduce((x, r) => x + r.gpus, 0), `/ ${totalGpus}`, L(`${running.length} running`, `${running.length}건 사용 중`)],
+    ["fa-regular fa-hourglass-half", L("Upcoming", "예정"), upcoming.length, "", upcoming.length ? L(`next: ${startLabel(upcoming[0].start_at)}`, `다음: ${startLabel(upcoming[0].start_at)}`) : L("nothing scheduled", "예정 없음")],
   ];
   $("#stKpis").innerHTML = kpis.map(([ic, k, v, unit, sub]) => `
     <div class="kpi"><div class="k"><i class="${ic}"></i>${esc(k)}</div>
       <div class="v">${v}${unit ? `<small>${esc(unit)}</small>` : ""}</div>
       <div class="s">${esc(sub)}</div></div>`).join("");
 
-  // 사용자별
+  // 사용자별 (관리자 계정은 빼고)
+  const monthFrom = Math.max(monthStartKST(), STATS_FROM);
   const users = new Map();
-  const U = name => users.get(name) || users.set(name, { user: name, used: 0, res: 0, all: 0, run: null, next: null, pen: 0, penList: [] }).get(name);
+  const U = name => users.get(name) || users.set(name, { user: name, month: 0, res: 0, all: 0, bySrv: {}, fav: null, pen: 0, penList: [] }).get(name);
   MEMBERS.forEach(name => U(name));
-  PENALTIES.forEach(p => { const u = U(p.username); u.pen += p.points || 0; u.penList.push(p); });
+  PENALTIES.filter(p => !STATS_HIDDEN.has(p.username)).forEach(p => { const u = U(p.username); u.pen += p.points || 0; u.penList.push(p); });
   rows.forEach(r => {
-    const u = U(r.username), t0 = Date.parse(r.start_at);
-    u.used += usedHours(r, a, now);
-    u.all += usedHours(r, 0, now);
-    if (t0 >= a && t0 <= now) u.res++;
-    if (isRunning(r)) u.run = r;
-    if (t0 > now && (!u.next || t0 < Date.parse(u.next.start_at))) u.next = r;
+    const u = U(r.username), t0 = Date.parse(r.start_at), h = usedHours(r, STATS_FROM, now);
+    u.month += usedHours(r, monthFrom, now);
+    u.all += h;
+    u.bySrv[r.server] = (u.bySrv[r.server] || 0) + h;
+    if (t0 >= monthFrom && t0 <= now) u.res++;      // 이번 달 시작한 예약 수
+  });
+  // 가장 많이 쓴 서버 (지금까지 GPU-시간 기준)
+  users.forEach(u => {
+    const best = Object.entries(u.bySrv).filter(([, h]) => h > 0).sort((x, y) => y[1] - x[1] || x[0] - y[0])[0];
+    u.fav = best ? +best[0] : null;
   });
   let list = [...users.values()];
-  const maxUsed = Math.max(...list.map(u => u.used), 0);
-  const sumUsed = list.reduce((x, u) => x + u.used, 0);
 
   const cols = [
     { k: "rank", label: "#", sort: false },
-    { k: "user", label: "User" },
-    { k: "used", label: statsPeriod === "month" ? "GPU-hours this month" : "GPU-hours" },
-    { k: "res", label: "Reservations", num: true },
-    ...(statsPeriod === "month" ? [{ k: "all", label: "All-time GPU-h", num: true }] : []),
-    { k: "run", label: "Now" },
-    { k: "next", label: "Next" },
-    { k: "pen", label: "Penalty", num: true },
+    { k: "user", label: L("User", "사용자") },
+    { k: "res", label: L("Monthly Reservations", "이번 달 예약"), num: true },
+    { k: "month", label: L("Monthly GPU-h", "이번 달 GPU-시간"), num: true },
+    { k: "all", label: L("All-time GPU-h", "전체 GPU-시간"), num: true },
+    { k: "fav", label: L("Favorite Server", "자주 쓰는 서버") },
+    { k: "pen", label: L("Penalty", "페널티"), num: true },
   ];
   const val = (u, k) => k === "user" ? u.user.toLowerCase()
-    : k === "run" ? (u.run ? u.run.gpus : -1)
-    : k === "next" ? (u.next ? Date.parse(u.next.start_at) : Infinity)
+    : k === "fav" ? (u.fav ?? Infinity)
     : u[k];
   const { key, dir } = statsSort;
   list.sort((x, y) => { const p = val(x, key), q = val(y, key);
-    return (p < q ? -1 : p > q ? 1 : 0) * dir || y.used - x.used || x.user.localeCompare(y.user); });
-  // 순위는 GPU-시간 기준으로 고정
-  const rankOf = new Map([...list].sort((x, y) => y.used - x.used).map((u, i) => [u.user, u.used > 0 ? i + 1 : null]));
+    return (p < q ? -1 : p > q ? 1 : 0) * dir || y.month - x.month || x.user.localeCompare(y.user); });
+  // 순위는 이번 달 GPU-시간 기준으로 고정
+  const rankOf = new Map([...list].sort((x, y) => y.month - x.month).map((u, i) => [u.user, u.month > 0 ? i + 1 : null]));
   if (statsQuery) list = list.filter(u => u.user.toLowerCase().includes(statsQuery));
 
   $("#stCount").textContent = users.size ? `${users.size}` : "";
-  if (!users.size) { $("#stTable").innerHTML = `<div class="st-empty">No reservations yet.</div>`; return; }
+  if (!users.size) { $("#stTable").innerHTML = `<div class="st-empty">${L("No reservations yet.", "아직 예약이 없습니다.")}</div>`; return; }
   const head = cols.map(c => c.sort === false ? `<th class="st-rank">${c.label}</th>`
     : `<th data-k="${c.k}" class="${c.num ? "num " : ""}${key === c.k ? "sorted" : ""}">${esc(c.label)}<i class="arr fa-solid ${key === c.k ? (dir < 0 ? "fa-arrow-down" : "fa-arrow-up") : "fa-sort"}"></i></th>`).join("");
   const body = list.map(u => {
-    const share = sumUsed ? u.used / sumUsed * 100 : 0;
+    const favTip = Object.entries(u.bySrv).filter(([, h]) => h > 0).sort((x, y) => y[1] - x[1])
+      .map(([no, h]) => `${esc(srvName(no))} · ${num(h)} GPU-h`).join("<br>");
     const cells = {
       rank: `<td class="st-rank">${rankOf.get(u.user) ?? "–"}</td>`,
       user: `<td class="st-user">${userDot(u.user)}${esc(u.user)}</td>`,
-      used: `<td><div class="st-share" data-tip-html="${esc(`<b>${esc(u.user)}</b><br>${num(u.used)} GPU-h · ${Math.round(share)}% of total`)}">
-               <div class="bar"><div style="width:${maxUsed ? u.used / maxUsed * 100 : 0}%;background:${userColor(u.user)}"></div></div>
-               <b>${num(u.used)} h</b><small>${Math.round(share)}%</small></div></td>`,
       res: `<td class="num">${u.res}</td>`,
+      month: `<td class="num">${num(u.month)} h</td>`,
       all: `<td class="num">${num(u.all)} h</td>`,
-      run: `<td>${u.run ? `<span class="st-tag run" data-tip-html="${esc(`GPU ${gpuIdLabel(u.run.gpu_ids)} · until ${kstStamp(u.run.end_at)}`)}"><i class="fa-solid fa-circle" style="font-size:.45rem"></i>${u.run.gpus} GPU · S${u.run.server}</span>` : `<span class="st-none">–</span>`}</td>`,
-      next: `<td>${u.next ? `<span class="st-tag next" data-tip-html="${esc(`${u.next.gpus} GPU × ${u.next.hours} h on Server ${u.next.server}`)}">${esc(startLabel(u.next.start_at))}</span>` : `<span class="st-none">–</span>`}</td>`,
+      fav: `<td>${u.fav ? `<span class="st-tag next" data-tip-html="${esc(favTip)}"><i class="fa-solid fa-server"></i>${esc(srvName(u.fav))}</span>` : `<span class="st-none">–</span>`}</td>`,
       pen: `<td class="num">${u.pen ? `<span class="st-tag pen" data-tip-html="${esc(u.penList.slice(0, 5).map(p =>
               `${kstStamp(p.created_at).split(" ")[0]} · ${p.points} pt${p.reason ? ` · ${esc(p.reason)}` : ""}`).join("<br>"))}"><i class="fa-solid fa-triangle-exclamation"></i>${u.pen}</span>` : `<span class="st-none">0</span>`}</td>`,
     };
     return `<tr>${cols.map(c => cells[c.k]).join("")}</tr>`;
   }).join("");
   $("#stTable").innerHTML = `<table class="st-table"><thead><tr>${head}</tr></thead><tbody>${body ||
-    `<tr><td colspan="${cols.length}" class="st-empty">No user matches “${esc(statsQuery)}”.</td></tr>`}</tbody></table>`;
+    `<tr><td colspan="${cols.length}" class="st-empty">${L(`No user matches “${esc(statsQuery)}”.`, `“${esc(statsQuery)}”에 맞는 사용자가 없습니다.`)}</td></tr>`}</tbody></table>`;
 }
 
 // 차트 툴팁 (data-tip-html이 있는 요소 위에서)
@@ -1634,6 +1905,16 @@ function setupVizTip() {
 function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-i18n]").forEach(el => el.innerHTML = t(el.dataset.i18n));
+  // 화면에 바로 적힌 문구: data-ko에 한국어, 원래 내용이 영어
+  document.querySelectorAll("[data-ko]").forEach(el => {
+    if (el.dataset.en == null) el.dataset.en = el.innerHTML;
+    el.innerHTML = lang === "ko" ? el.dataset.ko : el.dataset.en;
+  });
+  document.querySelectorAll("[data-ko-ph]").forEach(el => {
+    if (el.dataset.enPh == null) el.dataset.enPh = el.placeholder;
+    el.placeholder = lang === "ko" ? el.dataset.koPh : el.dataset.enPh;
+  });
+  const lb = $("#langBtn"); if (lb) lb.textContent = lang === "ko" ? "EN" : "한";
   // 문구 안에 들어 있는 외부 링크 (예: Server Policy)
   document.querySelectorAll("[data-i18n] [data-link]").forEach(a => {
     const url = LINKS[a.dataset.link];
@@ -1648,6 +1929,18 @@ function applyLang() {
   renderGpuOptions();
   renderPending();
   renderUsage();
+  if (typeof renderLive === "function") renderLive();
+}
+
+// 한/EN 버튼: 언어를 바꾸고 화면 전체를 다시 그림
+function setLang(next) {
+  lang = next;
+  try { localStorage.setItem("lang", lang); } catch (e) {}
+  applyLang();
+  fillReportServers();
+  renderAuth(); renderReports(); loadSlots();
+  if (IS_ADMIN) { renderAdmin(); renderAssign(); }
+  else if (currentView() === "admin") loadAdmin();
 }
 
 function applyConfig() {
@@ -1718,13 +2011,12 @@ function setupUI() {
   $("#stPeriod").addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
     statsPeriod = b.dataset.p;
-    if (statsPeriod === "all" && statsSort.key === "all") statsSort = { key: "used", dir: -1 };
     renderUsage();
   });
   $("#stTable").addEventListener("click", e => {
     const th = e.target.closest("th[data-k]"); if (!th) return;
     const k = th.dataset.k;
-    statsSort = statsSort.key === k ? { key: k, dir: -statsSort.dir } : { key: k, dir: ["user", "next"].includes(k) ? 1 : -1 };
+    statsSort = statsSort.key === k ? { key: k, dir: -statsSort.dir } : { key: k, dir: ["user", "fav"].includes(k) ? 1 : -1 };
     renderUsage();
   });
   $("#stSearch").addEventListener("input", e => { statsQuery = e.target.value.trim().toLowerCase(); renderUsage(); });
@@ -1761,15 +2053,16 @@ document.addEventListener("visibilitychange", () => {
 });
 
 // 탭 전환: #live, #stats, 그 외에는 예약(서버) 화면
-const currentView = () => ({ "#stats": "stats", "#live": "live", "#report": "report" }[location.hash] || "servers");
+const currentView = () => ({ "#stats": "stats", "#live": "live", "#report": "report", "#admin": "admin", "#rules": "rules" }[location.hash] || "servers");
 function route() {
   const view = currentView();
   if (view === "stats" && sb) loadHistory().then(renderUsage);
   if (view === "report") loadReports();
+  if (view === "admin") loadAdmin();
   document.querySelectorAll("[data-view]").forEach(v => v.hidden = v.dataset.view !== view);
   document.querySelectorAll("[data-view-link]").forEach(a => a.classList.toggle("active", a.dataset.viewLink === view));
   $("#links").classList.remove("open");
-  const target = location.hash && !["#servers", "#stats", "#live", "#report"].includes(location.hash) && document.querySelector(location.hash);
+  const target = location.hash && !["#servers", "#stats", "#live", "#report", "#admin", "#rules"].includes(location.hash) && document.querySelector(location.hash);
   if (target) target.scrollIntoView();
   else window.scrollTo({ top: 0, behavior: "instant" });
 }
@@ -1781,8 +2074,12 @@ let DB_ROWS = [];     // 지금 사용 중이거나 앞으로 시작할 예약�
 let HIST_ROWS = [];   // 지난 예약 전체 (Statistics 탭을 열 때만 읽음)
 let HIST_AT = 0;      // HIST_ROWS를 마지막으로 읽은 시각
 const HIST_TTL = 10 * 60000;   // Statistics를 보고 있으면 10분마다 지난 기록을 다시 읽음
-let MEMBERS = [];     // 등록된 사용자 ID (members() — supabase/members_penalties.sql)
+let MEMBERS = [];     // 등록된 사용자 ID (members() — supabase/members_penalties.sql). 관리자 계정은 빠짐
+let STATS_HIDDEN = new Set(["admin"]);   // 관리자 계정 → Statistics에 안 나옴
 let PENALTIES = [];   // { username, points, reason, created_at }
+let MY_SERVERS = null; // 내가 쓸 수 있는 서버 번호 (null = 모든 서버). 관리자가 Admin 탭에서 정함
+let IS_ADMIN = false;
+let STATS_FROM = 0;   // Statistics 초기화 시각 (supabase/reset_statistics.sql). 이 뒤의 사용만 셈
 
 const username = u => (u?.email || "").split("@")[0];
 
@@ -1809,12 +2106,13 @@ async function setupAuth() {
     const was = user?.id;
     user = session?.user || null;
     renderAuth();
-    if (was !== user?.id) { RP.admin = false; RP.comments = {}; RP.open = null; RP.at = 0; if (currentView() === "report") loadReports(); }
+    if (was !== user?.id) { loadAccess(); RP.admin = false; RP.comments = {}; RP.open = null; RP.at = 0; if (currentView() === "report") loadReports(); }
   });
   const { data } = await sb.auth.getSession();
   user = data.session?.user || null;
   renderAuth();
   await loadReservations();
+  await loadAccess();
   every(loadReservations, 60000);
   every(() => { if (currentView() === "report") loadReports(); }, 60000);
   fetchLive();
@@ -1838,12 +2136,17 @@ async function loadHistory(force = false) {
   }
   HIST_ROWS = rows;
   // 명단·페널티는 members_penalties.sql을 아직 안 돌렸으면 없음 → 예약에 나온 사람만 표시
-  const [m, p] = await Promise.all([
+  const [m, p, z] = await Promise.all([
     sb.rpc("members"),
     sb.from("penalties").select("username,points,reason,created_at").order("created_at", { ascending: false }),
+    sb.from("stats_reset").select("reset_at").limit(1),   // 초기화를 한 번도 안 했으면 표가 없음 → 0
   ]);
-  MEMBERS = m.error ? [] : (m.data || []).map(x => x.username).filter(Boolean);
-  PENALTIES = p.error ? [] : (p.data || []);
+  const mem = m.error ? [] : (m.data || []).filter(x => x.username);
+  // 관리자 계정은 Statistics에서 뺌: DB가 알려 준 관리자(is_admin) + 이름이 admin인 계정은 항상
+  STATS_HIDDEN = new Set(["admin", ...mem.filter(x => x.is_admin).map(x => x.username)]);
+  MEMBERS = mem.map(x => x.username).filter(u => !STATS_HIDDEN.has(u));
+  STATS_FROM = !z.error && z.data?.[0] ? Date.parse(z.data[0].reset_at) || 0 : 0;
+  PENALTIES = (p.error ? [] : (p.data || [])).filter(x => Date.parse(x.created_at) >= STATS_FROM);
 }
 // Statistics 계산용: 지난 기록 + 현재·예정 (같은 예약이면 최신인 DB_ROWS 쪽)
 function statsRows() {
@@ -1869,6 +2172,7 @@ async function loadReservations() {
   renderLive();
   loadSlots();
   if ($("#gpuDialog").open) openGpuDialog(+$("#gpuDialog").dataset.server);
+  if (currentView() === "admin") renderAssign();
 }
 
 function renderAuth() {
@@ -2008,8 +2312,10 @@ function renderAvailGrid(srv) {
   // 내가 이미 쓰는 중이면: 서버엔 자리가 있어도 내 다음 예약은 그게 끝난 뒤
   const mine = myRunning(srv.no).sort((a, b) => Date.parse(b.end_at) - Date.parse(a.end_at))[0];
   const note = mine ? `<div class="av-note"><i class="fa-solid fa-circle-info"></i>
-      You're using ${mine.gpus} GPU on Server ${mine.server} until <b>${esc(startLabel(mine.end_at))}</b>.
-      Your next one on this server starts after that. Other servers are not affected.</div>` : "";
+      ${L(`You're using ${mine.gpus} GPU on ${esc(srvName(mine.server))} until <b>${esc(startLabel(mine.end_at))}</b>.
+      Your next one on this server starts after that. Other servers are not affected.`,
+      `${esc(srvName(mine.server))}에서 GPU ${mine.gpus}장을 <b>${esc(startLabel(mine.end_at))}</b>까지 쓰는 중입니다.
+      이 서버의 다음 예약은 그 뒤에 시작합니다. 다른 서버는 상관없습니다.`)}</div>` : "";
   grid.innerHTML = `<div class="av-head">${t("form.availTitle")}</div><div class="av-cells">${cells}</div>${note}`;
 }
 
@@ -2067,7 +2373,7 @@ function openGpuDialog(no) {
       const a = pct(Math.max(Date.parse(r.start_at), now)), b = pct(Date.parse(r.end_at));
       const hours = Math.round((Date.parse(r.end_at) - Date.parse(r.start_at)) / 3600000);
       const tip = `<b>${esc(r.username)}</b>${user && r.user_id === user.id ? ` (${t("sched.you")})` : ""}`
-                + `<br>Server ${r.server} · GPU ${gpuIdLabel(r.gpu_ids)} · ${hours}h`
+                + `<br>${esc(srvName(r.server))} · GPU ${gpuIdLabel(r.gpu_ids)} · ${hours}h`
                 + `<br>${startLabel(r.start_at)} → ${kstStamp(r.end_at)}`
                 + `<br>${t(isRunning(r) ? "req.running" : "req.scheduled")}`;
       return `<div class="tl-bar${mineCls(r)}${isRunning(r) ? " run" : ""}" style="--c:${userColor(r.username)};left:${a}%;width:calc(${Math.max(b - a, 0.8)}% - 2px)"
@@ -2082,12 +2388,12 @@ function openGpuDialog(no) {
   let ticks = "";
   const kstMidnight = d => Date.parse(new Date(d).toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }) + "T00:00:00+09:00");
   for (let m = kstMidnight(now) + 86400000; m < now + span * 0.88; m += 86400000) {
-    const label = new Date(m).toLocaleDateString("en-US", { timeZone: "Asia/Seoul", weekday: "short", month: "numeric", day: "numeric" });
+    const label = new Date(m).toLocaleDateString(lang === "ko" ? "ko-KR" : "en-US", { timeZone: "Asia/Seoul", weekday: "short", month: "numeric", day: "numeric" });
     ticks += `<span style="left:${pct(m)}%">${label}</span>`;
   }
 
   $("#gpuDialog").dataset.server = no;
-  $("#gdTitle").innerHTML = `Server ${no} <small>${s.gpus.map(g => `${esc(g.model)} × ${g.count}`).join(", ")}</small>`;
+  $("#gdTitle").innerHTML = `${esc(srvName(no))} <small>${s.gpus.map(g => `${esc(g.model)} × ${g.count}`).join(", ")}</small>`;
   $("#gdBody").innerHTML = `
     <div class="gd-scroll"><table class="gd-table">
       <thead><tr><th></th><th>${t("gpu.now")}</th><th>${t("gpu.next")}</th>${live ? `<th>${t("live.util")}</th>` : ""}
@@ -2140,22 +2446,207 @@ function setupAuthUI() {
   $("#serverGrid").addEventListener("click", openFromCard);
   $("#serverGrid").addEventListener("keydown", openFromCard);
   setupReportUI();
+  setupRulesUI();
+  $("#langBtn").addEventListener("click", () => setLang(lang === "ko" ? "en" : "ko"));
+  setupAdminUI();
+  setupAssignForm();
   $("#gdClose").addEventListener("click", () => $("#gpuDialog").close());
   $("#gpuDialog").addEventListener("click", e => { if (e.target === $("#gpuDialog")) $("#gpuDialog").close(); });
 }
 
 
+/* ---------- 관리자 + 사용자별 서버 권한 (supabase/admin_access.sql) ---------- */
+// 그 사용자가 쓸 수 있는 서버만 Reservation 탭(서버 카드, 신청 폼, 위 숫자)과 GPU Live에 보임. Statistics·Schedule은 모두에게 같음
+const canUse = s => !MY_SERVERS || MY_SERVERS.includes(s.no);
+// liveOnly 서버(SERVERS 설정)는 GPU Live에만 보이고 Reservation 탭·Statistics 용량에는 안 들어감
+const reservable = s => !s.liveOnly;
+// assigned 서버(H200)는 관리자가 배정만 함 → 신청 폼에 없고, GPU Live에도 없음
+const selfServe = s => reservable(s) && !s.assigned;
+const hasLive = s => !s.assigned;
+const srvOf = no => SERVERS.find(x => x.no === +no);
+const srvName = no => srvOf(no)?.name || L(`Server ${no}`, `서버 ${no}`);       // "Server 1" / "H200-alpha"
+const srvShort = no => srvOf(no)?.name || `S${no}`;            // Schedule 같은 좁은 곳
+
+async function loadAccess() {
+  MY_SERVERS = null; IS_ADMIN = false;
+  if (sb && user) {
+    // admin_access.sql을 아직 안 돌렸으면 함수가 없음 → 오류 무시, 모든 서버 보임
+    const [m, a] = await Promise.all([sb.rpc("my_servers"), sb.rpc("is_admin")]);
+    if (!m.error && Array.isArray(m.data)) MY_SERVERS = m.data;
+    if (!a.error) IS_ADMIN = !!a.data;
+  }
+  $("#adminLink").hidden = !IS_ADMIN;
+  renderFormOptions(); renderServers(); renderStats(); renderLive(); loadSlots();
+  if (currentView() === "admin") loadAdmin();
+}
+
+const AD = { rows: null, error: "", q: "", saved: null };
+
+async function loadAdmin() {
+  const box = $("#adTable");
+  $(".ad-assign").hidden = !(sb && user && IS_ADMIN);
+  if (!sb || !user || !IS_ADMIN) {
+    AD.rows = null;
+    box.innerHTML = `<div class="st-empty">${user ? L("Admins only.", "관리자만 볼 수 있습니다.") : L("Log in with an admin account to use this page.", "관리자 계정으로 로그인하세요.")}</div>`;
+    $("#adCount").textContent = "";
+    return;
+  }
+  if (!AD.rows) box.innerHTML = `<div class="st-empty">${L("Loading…", "불러오는 중…")}</div>`;
+  const { data, error } = await sb.rpc("admin_list_access");
+  AD.error = error ? (error.message || L("Could not load.", "불러오지 못했습니다.")) : "";
+  AD.rows = error ? [] : (data || []);
+  renderAdmin();
+  renderAssign();
+}
+
+function renderAdmin() {
+  const box = $("#adTable");
+  if (AD.error) { box.innerHTML = `<div class="st-empty">${esc(AD.error)}</div>`; return; }
+  const srvs = SERVERS.filter(s => s.status !== "slurm");
+  const q = AD.q.trim().toLowerCase();
+  const list = AD.rows.filter(r => !q || r.username.toLowerCase().includes(q));
+  const limited = AD.rows.filter(r => r.servers).length;
+  $("#adCount").textContent = L(`${AD.rows.length} members${limited ? ` · ${limited} limited` : ""}`, `${AD.rows.length}명${limited ? ` · ${limited}명 제한` : ""}`);
+  if (!list.length) { box.innerHTML = `<div class="st-empty">${L("No matching users.", "맞는 사용자가 없습니다.")}</div>`; return; }
+  box.innerHTML = `
+    <table class="ad-table">
+      <thead><tr><th>${L("User", "사용자")}</th>${srvs.map(s => `<th class="c">${esc(srvName(s.no))}${s.liveOnly ? `<br><small>${L("GPU Live only", "GPU 현황만")}</small>` : s.assigned ? `<br><small>${L("Assigned", "관리자 배정")}</small>` : ""}</th>`).join("")}<th>${L("Access", "권한")}</th></tr></thead>
+      <tbody>${list.map(r => {
+        const has = no => !r.servers || r.servers.includes(no);
+        const n = srvs.filter(s => has(s.no)).length;
+        const sum = !r.servers ? `<span class="ad-sum">${L("All servers", "모든 서버")}</span>`
+          : n ? `<span class="ad-sum limited">${(x => L(`Only ${x}`, `${x}만`))(srvs.filter(s => has(s.no)).map(s => srvName(s.no)).join(", "))}</span>`
+          : `<span class="ad-sum none">${L("No servers", "서버 없음")}</span>`;
+        return `<tr>
+          <td><span class="ad-user">${userDot(r.username)}${esc(r.username)}</span>${r.is_admin ? `<span class="ad-badge">${L("Admin", "관리자")}</span>` : ""}</td>
+          ${srvs.map(s => `<td class="c"><input type="checkbox" data-ad-user="${esc(r.username)}" data-ad-srv="${s.no}"${has(s.no) ? " checked" : ""} aria-label="${esc(r.username)} can use ${esc(srvName(s.no))}"></td>`).join("")}
+          <td>${sum}${AD.saved === r.username ? `<span class="ad-saved"><i class="fa-solid fa-check"></i> ${L("Saved", "저장됨")}</span>` : ""}</td>
+        </tr>`;
+      }).join("")}</tbody>
+    </table>`;
+}
+
+async function saveAccess(name) {
+  const boxes = [...document.querySelectorAll(`#adTable input[data-ad-user="${CSS.escape(name)}"]`)];
+  const picked = boxes.filter(b => b.checked).map(b => +b.dataset.adSrv);
+  const all = picked.length === boxes.length;
+  boxes.forEach(b => b.disabled = true);
+  const { data, error } = await sb.rpc("admin_set_access", { p_username: name, p_servers: all ? null : picked });
+  const row = AD.rows.find(r => r.username === name);
+  if (error) alert(error.message || L("Could not save.", "저장하지 못했습니다."));
+  else if (row) { row.servers = data ?? null; AD.saved = name; }
+  renderAdmin();
+  // 내 권한을 바꿨으면 바로 반영
+  if (!error && user && name === username(user)) loadAccess();
+}
+
+function setupAdminUI() {
+  $("#adSearch").addEventListener("input", e => { AD.q = e.target.value; if (AD.rows) renderAdmin(); });
+  $("#adTable").addEventListener("change", e => {
+    const b = e.target.closest("input[data-ad-user]");
+    if (b) saveAccess(b.dataset.adUser);
+  });
+}
+
+/* ---------- 관리자: H200 등 직접 배정 (admin_assign / admin_cancel) ---------- */
+const kstInput = ms => new Date(ms).toLocaleString("sv-SE", { timeZone: "Asia/Seoul" }).replace(" ", "T").slice(0, 16);
+const fromKstInput = v => v ? Date.parse(v + ":00+09:00") : NaN;
+
+function setupAssignForm() {
+  const assigned = SERVERS.filter(s => s.assigned);
+  $("#asServer").innerHTML = assigned.map(s => `<option value="${s.no}">${esc(srvName(s.no))} · ${s.gpus.map(g => `${g.model} × ${g.count}`).join(", ")}</option>`).join("");
+  const start = Math.ceil(Date.now() / 3600000) * 3600000;   // 다음 정각
+  $("#asStart").value = kstInput(start);
+  $("#asEnd").value = kstInput(start + 24 * 3600000);
+  ["asServer", "asStart", "asEnd"].forEach(id => $("#" + id).addEventListener("change", renderAssignGpus));
+  $("#asGpus").addEventListener("change", e => {
+    const l = e.target.closest(".as-gpu"); if (l) l.classList.toggle("on", e.target.checked);
+  });
+  $("#asForm").addEventListener("submit", submitAssign);
+  $("#asList").addEventListener("click", async e => {
+    const b = e.target.closest("[data-as-cancel]"); if (!b) return;
+    const running = b.dataset.running === "true";
+    if (!confirm(running ? L("End this assignment now? The GPUs are freed immediately.", "이 배정을 지금 끝낼까요? GPU가 바로 비워집니다.") : L("Cancel this assignment?", "이 배정을 취소할까요?"))) return;
+    b.disabled = true;
+    const { error } = await sb.rpc("admin_cancel", { p_id: +b.dataset.asCancel });
+    b.disabled = false;
+    if (error) { alert(error.message); return; }
+    await loadReservations();
+  });
+}
+
+function renderAssign() {
+  if (!IS_ADMIN || !$("#asForm")) return;
+  // 사용자 목록 (Admin 탭의 명단, 관리자 계정 제외)
+  const sel = $("#asUser"), keep = sel.value;
+  const names = (AD.rows || []).filter(r => !r.is_admin).map(r => r.username);
+  sel.innerHTML = `<option value="">${L("Select a user", "사용자 선택")}</option>` + names.map(n => `<option>${esc(n)}</option>`).join("");
+  sel.value = names.includes(keep) ? keep : "";
+  renderAssignGpus();
+  // 지금·앞으로의 배정 목록
+  const nos = SERVERS.filter(s => s.assigned).map(s => s.no);
+  const rows = DB_ROWS.filter(r => nos.includes(r.server)).sort((a, b) => a.server - b.server || Date.parse(a.start_at) - Date.parse(b.start_at));
+  $("#asList").innerHTML = rows.length ? `
+    <table class="ad-table">
+      <thead><tr><th>${L("Server", "서버")}</th><th>${L("User", "사용자")}</th><th>GPU</th><th>${L("Period (KST)", "기간 (한국 시간)")}</th><th>${L("Status", "상태")}</th><th></th></tr></thead>
+      <tbody>${rows.map(r => `<tr>
+        <td>${esc(srvName(r.server))}</td>
+        <td><span class="ad-user">${userDot(r.username)}${esc(r.username)}</span></td>
+        <td><code>${gpuIdLabel(r.gpu_ids)}</code></td>
+        <td>${esc(kstStamp(r.start_at))} → ${esc(kstStamp(r.end_at))}</td>
+        <td>${isRunning(r) ? `<span class="ad-sum limited">${L("In use", "사용 중")}</span>` : `<span class="ad-sum">${L("Upcoming", "예정")}</span>`}</td>
+        <td><button class="sr-btn" type="button" data-as-cancel="${r.id}" data-running="${isRunning(r)}">${isRunning(r) ? L("End now", "지금 종료") : L("Cancel", "취소")}</button></td>
+      </tr>`).join("")}</tbody>
+    </table>` : `<div class="as-empty">${L("No current or upcoming assignments.", "지금이나 앞으로의 배정이 없습니다.")}</div>`;
+}
+
+function renderAssignGpus() {
+  const s = srvOf($("#asServer").value); if (!s) { $("#asGpus").innerHTML = ""; return; }
+  const a = fromKstInput($("#asStart").value), b = fromKstInput($("#asEnd").value);
+  const picked = new Set([...document.querySelectorAll("#asGpus input:checked")].map(i => +i.value));
+  const total = gpuCounts(s).total;
+  $("#asGpus").innerHTML = Array.from({ length: total }, (_, g) => {
+    const clash = a < b ? DB_ROWS.find(r => r.server === s.no && r.gpu_ids.includes(g) && Date.parse(r.start_at) < b && Date.parse(r.end_at) > a) : null;
+    const on = !clash && picked.has(g);
+    return `<label class="as-gpu${on ? " on" : ""}${clash ? " busy" : ""}"${clash ? ` title="${esc(clash.username)} · ${esc(kstStamp(clash.start_at))} → ${esc(kstStamp(clash.end_at))}"` : ""}>
+      <input type="checkbox" value="${g}"${on ? " checked" : ""}${clash ? " disabled" : ""}>#${g}${clash ? ` <small>${esc(clash.username)}</small>` : ""}</label>`;
+  }).join("");
+}
+
+async function submitAssign(e) {
+  e.preventDefault();
+  const msg = $("#asMsg"); msg.className = "form-msg";
+  const gpus = [...document.querySelectorAll("#asGpus input:checked")].map(i => +i.value);
+  const a = fromKstInput($("#asStart").value), b = fromKstInput($("#asEnd").value);
+  const who = $("#asUser").value;
+  const err = !who ? L("Pick a user.", "사용자를 고르세요.") : !gpus.length ? L("Pick at least one GPU.", "GPU를 하나 이상 고르세요.") : !(b > a) ? L("End must be after start.", "종료는 시작보다 뒤여야 합니다.") : "";
+  if (err) { msg.className = "form-msg err"; msg.textContent = err; return; }
+  $("#asSubmit").disabled = true; msg.textContent = "";
+  const { error } = await sb.rpc("admin_assign", {
+    p_username: who, p_server: +$("#asServer").value, p_gpu_ids: gpus,
+    p_start: new Date(a).toISOString(), p_end: new Date(b).toISOString(),
+  });
+  $("#asSubmit").disabled = false;
+  if (error) { msg.className = "form-msg err"; msg.textContent = error.message || L("Could not assign.", "배정하지 못했습니다."); return; }
+  msg.className = "form-msg ok";
+  msg.textContent = L(`Assigned ${srvName(+$("#asServer").value)} GPU ${gpuIdLabel(gpus)} to ${who}.`, `${who}에게 ${srvName(+$("#asServer").value)} GPU ${gpuIdLabel(gpus)}을 배정했습니다.`);
+  document.querySelectorAll("#asGpus input:checked").forEach(i => i.checked = false);
+  await loadReservations();
+}
+
 /* ---------- Report 게시판 (supabase/reports.sql) ---------- */
 // Report 탭을 볼 때만 읽음 (열 때 + 보고 있는 동안 1분마다). 댓글은 글을 펼칠 때만 읽음
 const RP = { rows: [], at: 0, state: "idle", filter: "all", open: null, comments: {}, admin: false, busy: false };
-const RP_CAT = { gpu: "GPU / server", reservation: "Reservation", bug: "Website bug", other: "Other" };
-const RP_STATUS = { open: "Open", in_progress: "In progress", resolved: "Resolved" };
+const RP_CAT_T = { gpu: ["GPU / server", "GPU / 서버"], reservation: ["Reservation", "예약"], bug: ["Website bug", "웹사이트 오류"], other: ["Other", "기타"] };
+const RP_STATUS_T = { open: ["Open", "접수"], in_progress: ["In progress", "처리 중"], resolved: ["Resolved", "해결됨"], all: ["All", "전체"] };
+const rpCat = k => RP_CAT_T[k] ? L(...RP_CAT_T[k]) : k;
+const rpStatus = k => RP_STATUS_T[k] ? L(...RP_STATUS_T[k]) : k;
 
-function ago(iso) {
+function rpAgo(iso) {
   const m = Math.floor((Date.now() - Date.parse(iso)) / 60000);
-  if (m < 1) return "just now";
-  if (m < 60) return `${m}m ago`;
-  if (m < 24 * 60) return `${Math.floor(m / 60)}h ago`;
+  if (m < 1) return L("just now", "방금");
+  if (m < 60) return L(`${m}m ago`, `${m}분 전`);
+  if (m < 24 * 60) return L(`${Math.floor(m / 60)}h ago`, `${Math.floor(m / 60)}시간 전`);
   return kstStamp(iso);
 }
 
@@ -2199,23 +2690,23 @@ function renderReports() {
   RP.rows.forEach(r => counts[r.status]++);
   $("#rpFilter").querySelectorAll("button").forEach(b => {
     b.classList.toggle("on", b.dataset.f === RP.filter);
-    b.innerHTML = `${{ all: "All", ...RP_STATUS }[b.dataset.f]}${canPost ? ` <small>${counts[b.dataset.f]}</small>` : ""}`;
+    b.innerHTML = `${rpStatus(b.dataset.f)}${canPost ? ` <small>${counts[b.dataset.f]}</small>` : ""}`;
   });
 
   const empty = (icon, msg, extra = "") => `<div class="rp-empty"><i class="${icon}"></i><p>${msg}</p>${extra}</div>`;
-  if (RP.state === "nodb") { box.innerHTML = empty("fa-solid fa-database", "The report board needs the database connection."); return; }
+  if (RP.state === "nodb") { box.innerHTML = empty("fa-solid fa-database", L("The report board needs the database connection.", "신고 게시판은 DB 연결이 필요합니다.")); return; }
   if (RP.state === "login") {
-    box.innerHTML = empty("fa-solid fa-lock", "Log in with your lab account to read and post reports.",
-      `<button class="text-btn strong" type="button" data-rp-login><i class="fa-solid fa-right-to-bracket"></i> Log in</button>`);
+    box.innerHTML = empty("fa-solid fa-lock", L("Log in with your lab account to read and post reports.", "연구실 계정으로 로그인하면 신고를 보고 올릴 수 있습니다."),
+      `<button class="text-btn strong" type="button" data-rp-login><i class="fa-solid fa-right-to-bracket"></i> ${t("auth.login")}</button>`);
     return;
   }
-  if (RP.state === "loading") { box.innerHTML = empty("fa-solid fa-spinner fa-spin", "Loading reports…"); return; }
-  if (RP.state === "nosetup") { box.innerHTML = empty("fa-solid fa-screwdriver-wrench", "The report board is not set up in the database yet (run <code>supabase/reports.sql</code>)."); return; }
-  if (RP.state === "error") { box.innerHTML = empty("fa-solid fa-triangle-exclamation", "Could not load reports. Please try again in a moment."); return; }
+  if (RP.state === "loading") { box.innerHTML = empty("fa-solid fa-spinner fa-spin", L("Loading reports…", "불러오는 중…")); return; }
+  if (RP.state === "nosetup") { box.innerHTML = empty("fa-solid fa-screwdriver-wrench", L("The report board is not set up in the database yet (run <code>supabase/reports.sql</code>).", "신고 게시판이 아직 DB에 설정되지 않았습니다 (<code>supabase/reports.sql</code> 실행).")); return; }
+  if (RP.state === "error") { box.innerHTML = empty("fa-solid fa-triangle-exclamation", L("Could not load reports. Please try again in a moment.", "신고를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.")); return; }
 
   const list = RP.rows.filter(r => RP.filter === "all" || r.status === RP.filter);
   if (!list.length) {
-    box.innerHTML = empty("fa-regular fa-circle-check", RP.rows.length ? "No reports with this status." : "No reports yet. If something is wrong, post the first one.");
+    box.innerHTML = empty("fa-regular fa-circle-check", RP.rows.length ? L("No reports with this status.", "이 상태의 신고가 없습니다.") : L("No reports yet. If something is wrong, post the first one.", "아직 신고가 없습니다. 문제가 있으면 처음으로 올려 주세요."));
     return;
   }
   box.innerHTML = list.map(reportRow).join("");
@@ -2224,43 +2715,43 @@ function renderReports() {
 function reportRow(r) {
   const mine = user && r.user_id === user.id, canEdit = mine || RP.admin, open = RP.open === r.id;
   const meta = [
-    `<span class="rp-cat">${esc(RP_CAT[r.category] || r.category)}</span>`,
-    r.server ? `<span>Server ${esc(r.server)}</span>` : "",
+    `<span class="rp-cat">${esc(rpCat(r.category))}</span>`,
+    r.server ? `<span>${esc(srvName(r.server))}</span>` : "",
     `<span>${userDot(r.username)}${esc(r.username)}${mine ? ` <em>${t("sched.you")}</em>` : ""}</span>`,
-    `<span title="${esc(kstStamp(r.created_at))} KST">${esc(ago(r.created_at))}</span>`,
+    `<span title="${esc(kstStamp(r.created_at))} KST">${esc(rpAgo(r.created_at))}</span>`,
     r.nComments ? `<span><i class="fa-regular fa-comment"></i> ${r.nComments}</span>` : "",
   ].filter(Boolean).join("");
   let detail = "";
   if (open) {
     const cs = RP.comments[r.id];
-    const comments = !cs ? `<div class="rp-c-empty">Loading comments…</div>`
+    const comments = !cs ? `<div class="rp-c-empty">${L("Loading comments…", "댓글 불러오는 중…")}</div>`
       : cs.length ? cs.map(c => `
           <div class="rp-c">
-            <div class="rp-c-head"><b>${userDot(c.username)}${esc(c.username)}</b><span title="${esc(kstStamp(c.created_at))} KST">${esc(ago(c.created_at))}</span>
+            <div class="rp-c-head"><b>${userDot(c.username)}${esc(c.username)}</b><span title="${esc(kstStamp(c.created_at))} KST">${esc(rpAgo(c.created_at))}</span>
               ${(user && c.user_id === user.id) || RP.admin ? `<button class="rp-x" type="button" data-rp-delc="${c.id}" aria-label="Delete comment"><i class="fa-solid fa-xmark"></i></button>` : ""}</div>
             <div class="rp-c-body">${esc(c.body)}</div>
           </div>`).join("")
-      : `<div class="rp-c-empty">No comments yet.</div>`;
+      : `<div class="rp-c-empty">${L("No comments yet.", "아직 댓글이 없습니다.")}</div>`;
     detail = `
       <div class="rp-detail">
-        ${r.body ? `<div class="rp-body">${esc(r.body)}</div>` : `<div class="rp-body muted">No details.</div>`}
+        ${r.body ? `<div class="rp-body">${esc(r.body)}</div>` : `<div class="rp-body muted">${L("No details.", "내용 없음")}</div>`}
         ${canEdit ? `<div class="rp-tools">
-            <label>Status
-              <select data-rp-status="${r.id}">${Object.entries(RP_STATUS).map(([k, v]) => `<option value="${k}"${k === r.status ? " selected" : ""}>${v}</option>`).join("")}</select>
+            <label>${L("Status", "상태")}
+              <select data-rp-status="${r.id}">${["open", "in_progress", "resolved"].map(k => `<option value="${k}"${k === r.status ? " selected" : ""}>${rpStatus(k)}</option>`).join("")}</select>
             </label>
-            <button class="text-btn danger" type="button" data-rp-del="${r.id}"><i class="fa-regular fa-trash-can"></i> Delete</button>
+            <button class="text-btn danger" type="button" data-rp-del="${r.id}"><i class="fa-regular fa-trash-can"></i> ${L("Delete", "삭제")}</button>
           </div>` : ""}
         <div class="rp-comments">${comments}</div>
         <form class="rp-reply" data-rp-reply="${r.id}">
-          <textarea rows="2" maxlength="2000" placeholder="Write a comment" required></textarea>
-          <button class="text-btn strong" type="submit">Comment</button>
+          <textarea rows="2" maxlength="2000" placeholder="${L("Write a comment", "댓글 쓰기")}" required></textarea>
+          <button class="text-btn strong" type="submit">${L("Comment", "댓글")}</button>
         </form>
       </div>`;
   }
   return `
     <article class="rp-item${open ? " open" : ""}${r.status === "resolved" ? " done" : ""}">
       <button class="rp-head" type="button" data-rp-open="${r.id}" aria-expanded="${open}">
-        <span class="rp-status s-${r.status}">${RP_STATUS[r.status]}</span>
+        <span class="rp-status s-${r.status}">${rpStatus(r.status)}</span>
         <span class="rp-main">
           <span class="rp-title">${esc(r.title)}</span>
           <span class="rp-meta">${meta}</span>
@@ -2275,13 +2766,32 @@ async function rpCall(fn, args, btn) {
   if (btn) btn.disabled = true;
   const { data, error } = await sb.rpc(fn, args);
   if (btn) btn.disabled = false;
-  if (error) { alert(error.message || "Something went wrong."); return null; }
+  if (error) { alert(error.message || L("Something went wrong.", "문제가 생겼습니다.")); return null; }
   return data ?? true;
 }
 
+function fillReportServers() {
+  const sel = $("#rpServer"), keep = sel.value;
+  sel.innerHTML = `<option value="">${L("Not server-specific", "특정 서버 아님")}</option>` +
+    SERVERS.map(s => `<option value="${s.no}">${esc(srvName(s.no))}</option>`).join("");
+  sel.value = keep;
+}
+
+// 연구실 규칙: 공통 / 로컬 서버 / 외부 서버 탭 (마지막으로 본 탭을 브라우저에 기억)
+function setupRulesUI() {
+  const show = k => {
+    document.querySelectorAll("#ruleTabs button").forEach(b => b.classList.toggle("on", b.dataset.rt === k));
+    document.querySelectorAll("[data-rule-panel]").forEach(p => p.hidden = p.dataset.rulePanel !== k);
+    try { localStorage.setItem("ruleTab", k); } catch (e) {}
+  };
+  document.querySelectorAll("#ruleTabs button").forEach(b => b.addEventListener("click", () => show(b.dataset.rt)));
+  let k = "common";
+  try { k = localStorage.getItem("ruleTab") || "common"; } catch (e) {}
+  show(document.querySelector(`[data-rule-panel="${k}"]`) ? k : "common");
+}
+
 function setupReportUI() {
-  $("#rpServer").innerHTML = `<option value="">Not server-specific</option>` +
-    SERVERS.map(s => `<option value="${s.no}">Server ${s.no}</option>`).join("");
+  fillReportServers();
   $("#rpFilter").addEventListener("click", e => {
     const b = e.target.closest("button[data-f]"); if (!b) return;
     RP.filter = b.dataset.f; renderReports();
@@ -2300,7 +2810,7 @@ function setupReportUI() {
       p_title: title, p_body: $("#rpBody").value,
     });
     $("#rpSubmit").disabled = false;
-    if (error) { msg.className = "form-msg err"; msg.textContent = error.message || "Could not post."; return; }
+    if (error) { msg.className = "form-msg err"; msg.textContent = error.message || L("Could not post.", "올리지 못했습니다."); return; }
     $("#rpTitle").value = ""; $("#rpBody").value = ""; $("#rpForm").hidden = true;
     RP.filter = "all"; RP.open = data; RP.comments[data] = [];
     await loadReports(true);
@@ -2316,12 +2826,12 @@ function setupReportUI() {
       return;
     }
     const del = e.target.closest("[data-rp-del]");
-    if (del && confirm("Delete this report and its comments? This cannot be undone.")) {
+    if (del && confirm(L("Delete this report and its comments? This cannot be undone.", "이 신고와 댓글을 삭제할까요? 되돌릴 수 없습니다."))) {
       if (await rpCall("delete_report", { p_report: +del.dataset.rpDel }, del)) { RP.open = null; loadReports(true); }
       return;
     }
     const delc = e.target.closest("[data-rp-delc]");
-    if (delc && confirm("Delete this comment?")) {
+    if (delc && confirm(L("Delete this comment?", "이 댓글을 삭제할까요?"))) {
       if (await rpCall("delete_report_comment", { p_comment: +delc.dataset.rpDelc }, delc)) loadReports(true);
     }
   });

@@ -1,0 +1,108 @@
+{
+  "server": 3,
+  "updated": "2026-11-24T00:00:00Z",
+  "gpus": [
+    {
+      "index": 0,
+      "name": "NVIDIA RTX PRO 6000 Blackwell",
+      "util": 92,
+      "memUsed": 76400,
+      "memTotal": 97887,
+      "temp": 71,
+      "procs": 1,
+      "inUse": true,
+      "power": 299.2,
+      "users": [
+        "jisu"
+      ]
+    },
+    {
+      "index": 1,
+      "name": "NVIDIA RTX PRO 6000 Blackwell",
+      "util": 88,
+      "memUsed": 75900,
+      "memTotal": 97887,
+      "temp": 69,
+      "procs": 1,
+      "inUse": true,
+      "power": 288.8,
+      "users": [
+        "jisu"
+      ]
+    },
+    {
+      "index": 2,
+      "name": "NVIDIA RTX PRO 6000 Blackwell",
+      "util": 45,
+      "memUsed": 42000,
+      "memTotal": 97887,
+      "temp": 58,
+      "procs": 2,
+      "inUse": true,
+      "power": 177.0,
+      "users": [
+        "minji"
+      ]
+    },
+    {
+      "index": 3,
+      "name": "NVIDIA RTX PRO 6000 Blackwell",
+      "util": 0,
+      "memUsed": 6,
+      "memTotal": 97887,
+      "temp": 30,
+      "procs": 0,
+      "inUse": false,
+      "power": 60.0,
+      "users": []
+    },
+    {
+      "index": 4,
+      "name": "NVIDIA RTX PRO 6000 Blackwell",
+      "util": 0,
+      "memUsed": 6,
+      "memTotal": 97887,
+      "temp": 29,
+      "procs": 0,
+      "inUse": false,
+      "power": 60.0,
+      "users": []
+    },
+    {
+      "index": 5,
+      "name": "NVIDIA RTX PRO 6000 Blackwell",
+      "util": 0,
+      "memUsed": 6,
+      "memTotal": 97887,
+      "temp": 31,
+      "procs": 0,
+      "inUse": false,
+      "power": 60.0,
+      "users": []
+    },
+    {
+      "index": 6,
+      "name": "NVIDIA RTX PRO 6000 Blackwell",
+      "util": 0,
+      "memUsed": 6,
+      "memTotal": 97887,
+      "temp": 30,
+      "procs": 0,
+      "inUse": false,
+      "power": 60.0,
+      "users": []
+    },
+    {
+      "index": 7,
+      "name": "NVIDIA RTX PRO 6000 Blackwell",
+      "util": 0,
+      "memUsed": 6,
+      "memTotal": 97887,
+      "temp": 29,
+      "procs": 0,
+      "inUse": false,
+      "power": 60.0,
+      "users": []
+    }
+  ]
+}
