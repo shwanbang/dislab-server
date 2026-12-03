@@ -1599,8 +1599,8 @@ function renderLive() {
   const sample = liveSample();
   let busy = 0, total = 0, utilSum = 0, utilN = 0;
 
-  // 관리자가 권한을 준 서버만 (canUse — Admin 탭)
-  grid.innerHTML = SERVERS.filter(s => canUse(s) && hasLive(s)).map(s => {
+  // 관리자가 권한을 준 서버만 (canUse — Admin 탭). GPU Live 전용 서버(Server 3)는 로그인해야 보임
+  grid.innerHTML = SERVERS.filter(s => canUse(s) && hasLive(s) && (user || !s.liveOnly)).map(s => {
     const l = LIVE[s.no], live = liveFor(s);
     const head = `<div class="lv-head">
         <h2>${esc(srvName(s.no))}<small>${esc(s.gpus.map(g => `${g.model} × ${g.count}`).join(", "))}${s.liveOnly ? L(" · no reservations", " · 예약 없음") : ""}</small></h2>
