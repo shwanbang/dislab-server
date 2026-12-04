@@ -1218,7 +1218,7 @@ footer {
     <div class="card st-board">
       <div class="st-board-head">
         <h2><span data-ko="서버 권한">Server access</span> <small class="st-count" id="adCount"></small></h2>
-        <small class="ad-sub" data-ko="체크를 뺀 서버는 그 사람의 예약·GPU 현황 탭에서 사라지고, 직접 신청도 거부됩니다. 누르는 즉시 저장됩니다.">Unticked servers are hidden from that member's Reservation and GPU Live tabs, and their own requests there are refused. Changes save right away.</small>
+        <small class="ad-sub" data-ko="체크한 서버만 그 사람의 예약·GPU 현황 탭에 보이고 예약할 수 있습니다. 체크가 없으면 아무 서버도 안 보입니다 (새 사용자 포함). 관리자 계정은 항상 모든 서버. 누르는 즉시 저장됩니다.">Members see and can reserve only the servers ticked here. With nothing ticked they see no servers (new members too). Admin accounts always see every server. Changes save right away.</small>
         <input id="adSearch" type="search" placeholder="Search user" data-ko-ph="사용자 검색" aria-label="Search user">
       </div>
       <div class="st-table-wrap" id="adTable"></div>
@@ -2667,22 +2667,22 @@ function renderAdmin() {
   const srvs = SERVERS.filter(s => s.status !== "slurm");
   const q = AD.q.trim().toLowerCase();
   const list = AD.rows.filter(r => !q || r.username.toLowerCase().includes(q));
-  const limited = AD.rows.filter(r => r.servers).length;
-  $("#adCount").textContent = L(`${AD.rows.length} members${limited ? ` · ${limited} limited` : ""}`, `${AD.rows.length}명${limited ? ` · ${limited}명 제한` : ""}`);
+  const none = AD.rows.filter(r => !r.is_admin && !(r.servers || []).length).length;
+  $("#adCount").textContent = L(`${AD.rows.length} members${none ? ` · ${none} with no servers` : ""}`, `${AD.rows.length}명${none ? ` · ${none}명 서버 없음` : ""}`);
   if (!list.length) { box.innerHTML = `<div class="st-empty">${L("No matching users.", "맞는 사용자가 없습니다.")}</div>`; return; }
   box.innerHTML = `
     <table class="ad-table">
       <thead><tr><th>${L("User", "사용자")}</th>${srvs.map(s => `<th class="c">${esc(srvName(s.no))}${s.liveOnly ? `<br><small>${L("GPU Live only", "GPU 현황만")}</small>` : s.assigned ? `<br><small>${L("Assigned", "관리자 배정")}</small>` : ""}</th>`).join("")}<th>${L("Access", "권한")}</th></tr></thead>
       <tbody>${list.map(r => {
-        // 비공개 서버는 "모든 서버"(null)에 포함되지 않음 → 명시적으로 준 사람만
-        const has = no => srvOf(no)?.hidden ? !!r.servers?.includes(no) : !r.servers || r.servers.includes(no);
+        // 관리자가 체크해 준 서버만 (기본값 없음). 관리자 계정은 항상 모든 서버
+        const has = no => r.is_admin || !!r.servers?.includes(no);
         const n = srvs.filter(s => has(s.no)).length;
-        const sum = !r.servers ? `<span class="ad-sum">${L("All servers", "모든 서버")}</span>`
-          : n ? `<span class="ad-sum limited">${(x => L(`Only ${x}`, `${x}만`))(srvs.filter(s => has(s.no)).map(s => srvName(s.no)).join(", "))}</span>`
+        const sum = r.is_admin ? `<span class="ad-sum">${L("Admin · all servers", "관리자 · 모든 서버")}</span>`
+          : n ? `<span class="ad-sum">${srvs.filter(s => has(s.no)).map(s => esc(srvName(s.no))).join(", ")}</span>`
           : `<span class="ad-sum none">${L("No servers", "서버 없음")}</span>`;
         return `<tr>
           <td><span class="ad-user">${userDot(r.username)}${esc(r.username)}</span>${r.is_admin ? `<span class="ad-badge">${L("Admin", "관리자")}</span>` : ""}</td>
-          ${srvs.map(s => `<td class="c"><input type="checkbox" data-ad-user="${esc(r.username)}" data-ad-srv="${s.no}"${has(s.no) ? " checked" : ""} aria-label="${esc(r.username)} can use ${esc(srvName(s.no))}"></td>`).join("")}
+          ${srvs.map(s => `<td class="c"><input type="checkbox" data-ad-user="${esc(r.username)}" data-ad-srv="${s.no}"${has(s.no) ? " checked" : ""}${r.is_admin ? " disabled" : ""} aria-label="${esc(r.username)} can use ${esc(srvName(s.no))}"></td>`).join("")}
           <td>${sum}${AD.saved === r.username ? `<span class="ad-saved"><i class="fa-solid fa-check"></i> ${L("Saved", "저장됨")}</span>` : ""}</td>
         </tr>`;
       }).join("")}</tbody>
@@ -2692,10 +2692,9 @@ function renderAdmin() {
 async function saveAccess(name) {
   const boxes = [...document.querySelectorAll(`#adTable input[data-ad-user="${CSS.escape(name)}"]`)];
   const picked = boxes.filter(b => b.checked).map(b => +b.dataset.adSrv);
-  // 공개 서버 전부 + 비공개 서버 없음 = 제한 없음(null)
-  const all = boxes.every(b => b.checked === !srvOf(b.dataset.adSrv)?.hidden);
   boxes.forEach(b => b.disabled = true);
-  const { data, error } = await sb.rpc("admin_set_access", { p_username: name, p_servers: all ? null : picked });
+  // 체크한 서버 그대로 저장 ("모든 서버" 기본값 없음)
+  const { data, error } = await sb.rpc("admin_set_access", { p_username: name, p_servers: picked });
   const row = AD.rows.find(r => r.username === name);
   if (error) alert(error.message || L("Could not save.", "저장하지 못했습니다."));
   else if (row) { row.servers = data ?? null; AD.saved = name; }
