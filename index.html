@@ -438,6 +438,9 @@ html[lang="ko"] [data-lang="en"], html:not([lang="ko"]) [data-lang="ko"] { displ
 .gu-per { color: var(--ink); font-weight: 600; }
 .ad-assign h2 i { color: var(--accent); margin-right: 4px; }
 .as-form { padding: 16px 18px 6px; border-bottom: 1px solid var(--border); }
+.as-noend { display: inline-flex !important; align-items: center; gap: 4px; font-weight: 400; color: var(--muted); margin-left: 8px; cursor: pointer; }
+.as-noend input { appearance: auto; -webkit-appearance: checkbox; width: 14px; height: 14px; padding: 0; accent-color: var(--accent); }
+#asEnd:disabled { opacity: .45; }
 .as-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 860px) { .as-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px) { .as-grid { grid-template-columns: 1fr; } }
@@ -1176,17 +1179,17 @@ footer {
 <div data-view="admin" hidden>
   <section class="hero wrap">
     <h1 data-ko="관리자">Admin</h1>
-    <p data-ko="구성원에게 H200 GPU를 배정하고, 사람마다 보고 쓸 수 있는 서버를 정합니다.">Assign H200 GPUs to members, and choose which servers each member can see and use.</p>
+    <p data-ko="구성원에게 GPU를 직접 배정하고, 사람마다 보고 쓸 수 있는 서버를 정합니다.">Assign GPUs to members directly, and choose which servers each member can see and use.</p>
   </section>
   <div class="wrap ad-page">
     <div class="card ad-assign">
-      <div class="st-board-head"><h2><i class="fa-solid fa-user-shield"></i> <span data-ko="GPU 배정">Assign GPUs</span> <small class="st-count" data-ko="H200 서버 · 사용자가 직접 신청할 수 없음">H200 servers · users can't request these themselves</small></h2></div>
+      <div class="st-board-head"><h2><i class="fa-solid fa-user-shield"></i> <span data-ko="GPU 배정">Assign GPUs</span> <small class="st-count" data-ko="모든 서버 · 사용자·기간·GPU를 직접 정함. 종료 없이도 가능">Any server · pick the user, period and GPUs directly; the end can be left open</small></h2></div>
       <form id="asForm" class="as-form">
         <div class="as-grid">
           <div class="field"><label for="asServer" data-ko="서버">Server</label><select id="asServer"></select></div>
           <div class="field"><label for="asUser" data-ko="사용자">User</label><select id="asUser"><option value="">Select a user</option></select></div>
           <div class="field"><label for="asStart" data-ko="시작 (한국 시간)">Start (KST)</label><input id="asStart" type="datetime-local" required></div>
-          <div class="field"><label for="asEnd" data-ko="종료 (한국 시간)">End (KST)</label><input id="asEnd" type="datetime-local" required></div>
+          <div class="field"><label for="asEnd"><span data-ko="종료 (한국 시간)">End (KST)</span> <span class="as-noend"><input type="checkbox" id="asNoEnd"> <span data-ko="종료 없음">No end</span></span></label><input id="asEnd" type="datetime-local"></div>
         </div>
         <div class="field">
           <label>GPU <small class="as-hint" data-ko="회색 = 이 기간에 이미 다른 사람에게 배정됨">Greyed out = already assigned to someone in this period</small></label>
@@ -1667,7 +1670,7 @@ function renderLive() {
         return `<code${st ? ` data-tip-html="${esc(`<b>${esc(u)}</b> ${L("running since", "사용 시작")}<br>${kstFull(Date.parse(st))}`)}"` : ""}>${esc(u)}${st ? `<span class="lv-dur"><i class="fa-regular fa-clock"></i> ${dur(Date.now() - Date.parse(st))}</span>` : ""}</code>`;
       }).join(" ");
       const busyFor = !users && g.inUse && g.busySince ? ` · ${dur(Date.now() - Date.parse(g.busySince))}` : "";
-      const res = r ? `<span class="lv-res" data-tip-html="${esc(L(`Reserved by <b>${esc(r.username)}</b><br>until ${kstStamp(r.end_at)}`, `예약자 <b>${esc(r.username)}</b><br>${kstStamp(r.end_at)}까지`))}"><small>${L("Reserved", "예약")}</small>${userDot(r.username)}${esc(r.username)}</span>`
+      const res = r ? `<span class="lv-res" data-tip-html="${esc((isOpenEnd(r.end_at) ? L(`Reserved by <b>${esc(r.username)}</b><br>no end date`, `예약자 <b>${esc(r.username)}</b><br>종료 미정`) : L(`Reserved by <b>${esc(r.username)}</b><br>until ${kstStamp(r.end_at)}`, `예약자 <b>${esc(r.username)}</b><br>${kstStamp(r.end_at)}까지`)))}"><small>${L("Reserved", "예약")}</small>${userDot(r.username)}${esc(r.username)}</span>`
         : g.inUse && sb && reservable(s) ? `<span class="lv-res"><span class="lv-flag">${L("Not reserved", "예약 없음")}</span></span>` : "";
       const meta = [
         g.temp != null ? `${Math.round(g.temp)}°C` : null,
@@ -1747,8 +1750,13 @@ function serverCard(s) {
 }
 
 // 신청 시각 → "11/24 14:05" (한국 시간)
+// 종료 없는 배정: DB에는 9999-12-31로 저장됨 (supabase/update_open_end.sql)
+const OPEN_END = Date.UTC(9000, 0, 1);
+const isOpenEnd = iso => Date.parse(iso) >= OPEN_END;
+
 function kstStamp(iso) {
   if (!iso) return "";
+  if (isOpenEnd(iso)) return L("No end", "종료 미정");
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
   }).formatToParts(new Date(iso)).map(x => [x.type, x.value]));
@@ -1759,6 +1767,7 @@ function kstStamp(iso) {
 function startLabel(iso) {
   const ms = Date.parse(iso);
   if (ms <= Date.now() + 60000) return t("form.now");
+  if (ms >= OPEN_END) return L("No end", "종료 미정");
   const wd = new Date(ms).toLocaleDateString(lang === "ko" ? "ko-KR" : "en-US", { timeZone: "Asia/Seoul", weekday: "short" });
   return `${wd} ${kstStamp(iso)}`;
 }
@@ -1785,7 +1794,7 @@ function renderPending() {
     ? DB_ROWS.filter(r => Date.parse(r.end_at) > now)
         .map(r => ({ id: r.id, user: r.username, server: r.server, ids: gpuIdLabel(r.gpu_ids),
                      startMs: Date.parse(r.start_at), start: startLabel(r.start_at), end: kstStamp(r.end_at),
-                     hours: Math.round((Date.parse(r.end_at) - Date.parse(r.start_at)) / 3600000),
+                     hours: isOpenEnd(r.end_at) ? 0 : Math.round((Date.parse(r.end_at) - Date.parse(r.start_at)) / 3600000),
                      running: isRunning(r), mine: !!(user && r.user_id === user.id) }))
     : PENDING.map(p => ({ ...p, ids: "", startMs: 0, running: false, mine: false })))
     .sort((a, b) => a.startMs - b.startMs || a.server - b.server);
@@ -2360,6 +2369,7 @@ function previewSlot(srv, g, h, serverOnly = false) {
   const rs = DB_ROWS.filter(r => r.server === srv.no);
   const candidates = [from, ...rs.map(r => Date.parse(r.end_at)).filter(x => x > from)].sort((a, b) => a - b);
   for (const t0 of candidates) {
+    if (t0 >= OPEN_END) break;   // 종료 없는 배정 뒤로는 자리가 없음
     const t1 = t0 + h * 3600000;
     const free = Array.from({ length: total }, (_, i) => i).filter(i =>
       !rs.some(r => r.gpu_ids.includes(i) && Date.parse(r.start_at) < t1 && Date.parse(r.end_at) > t0));
@@ -2391,7 +2401,7 @@ function renderAvailGrid(srv) {
   // 내가 이미 쓰는 중이면: 서버엔 자리가 있어도 내 다음 예약은 그게 끝난 뒤
   const mine = myRunning(srv.no).sort((a, b) => Date.parse(b.end_at) - Date.parse(a.end_at))[0];
   const note = mine ? `<div class="av-note"><i class="fa-solid fa-circle-info"></i>
-      ${L(`You're using ${mine.gpus} GPU on ${esc(srvName(mine.server))} until <b>${esc(startLabel(mine.end_at))}</b>.
+      ${isOpenEnd(mine.end_at) ? L(`You're using ${mine.gpus} GPU on ${esc(srvName(mine.server))} with no end date, so a new request there can't be scheduled. Other servers are not affected.`, `${esc(srvName(mine.server))}에서 GPU ${mine.gpus}장을 종료 없이 배정받아 쓰는 중이라 이 서버에는 새 예약을 잡을 수 없습니다. 다른 서버는 상관없습니다.`) : L(`You're using ${mine.gpus} GPU on ${esc(srvName(mine.server))} until <b>${esc(startLabel(mine.end_at))}</b>.
       Your next one on this server starts after that. Other servers are not affected.`,
       `${esc(srvName(mine.server))}에서 GPU ${mine.gpus}장을 <b>${esc(startLabel(mine.end_at))}</b>까지 쓰는 중입니다.
       이 서버의 다음 예약은 그 뒤에 시작합니다. 다른 서버는 상관없습니다.`)}</div>` : "";
@@ -2445,14 +2455,14 @@ function openGpuDialog(no) {
     const util = live?.gpus.find(x => x.index === g)?.util;
     const mineCls = r => (user && r.user_id === user.id ? " mine" : "");
     const nowCell = cur
-      ? `<b class="${mineCls(cur)}">${userDot(cur.username)}${esc(cur.username)}</b><small>${t("gpu.until")} ${kstStamp(cur.end_at)}</small>`
+      ? `<b class="${mineCls(cur)}">${userDot(cur.username)}${esc(cur.username)}</b><small>${isOpenEnd(cur.end_at) ? kstStamp(cur.end_at) : `${t("gpu.until")} ${kstStamp(cur.end_at)}`}</small>`
       : `<span class="free">${t("gpu.free")}</span>${next ? `<small>${t("gpu.until")} ${kstStamp(next.start_at)}</small>` : ""}`;
     const nextCell = next ? `${userDot(next.username)}${esc(next.username)}<small>${startLabel(next.start_at)}</small>` : `<span class="muted">—</span>`;
     const bars = res.filter(r => Date.parse(r.start_at) < now + span).map(r => {
       const a = pct(Math.max(Date.parse(r.start_at), now)), b = pct(Date.parse(r.end_at));
       const hours = Math.round((Date.parse(r.end_at) - Date.parse(r.start_at)) / 3600000);
       const tip = `<b>${esc(r.username)}</b>${user && r.user_id === user.id ? ` (${t("sched.you")})` : ""}`
-                + `<br>${esc(srvName(r.server))} · GPU ${gpuIdLabel(r.gpu_ids)} · ${hours}h`
+                + `<br>${esc(srvName(r.server))} · GPU ${gpuIdLabel(r.gpu_ids)}${isOpenEnd(r.end_at) ? "" : ` · ${hours}h`}`
                 + `<br>${startLabel(r.start_at)} → ${kstStamp(r.end_at)}`
                 + `<br>${t(isRunning(r) ? "req.running" : "req.scheduled")}`;
       return `<div class="tl-bar${mineCls(r)}${isRunning(r) ? " run" : ""}" style="--c:${userColor(r.username)};left:${a}%;width:calc(${Math.max(b - a, 0.8)}% - 2px)"
@@ -2701,12 +2711,13 @@ const kstInput = ms => new Date(ms).toLocaleString("sv-SE", { timeZone: "Asia/Se
 const fromKstInput = v => v ? Date.parse(v + ":00+09:00") : NaN;
 
 function setupAssignForm() {
-  const assigned = SERVERS.filter(s => s.assigned);
+  const assigned = SERVERS.filter(s => reservable(s));   // GPU Live 전용(Server 3)만 빼고 모든 서버
   $("#asServer").innerHTML = assigned.map(s => `<option value="${s.no}">${esc(srvName(s.no))} · ${s.gpus.map(g => `${g.model} × ${g.count}`).join(", ")}</option>`).join("");
   const start = Math.ceil(Date.now() / 3600000) * 3600000;   // 다음 정각
   $("#asStart").value = kstInput(start);
   $("#asEnd").value = kstInput(start + 24 * 3600000);
   ["asServer", "asStart", "asEnd"].forEach(id => $("#" + id).addEventListener("change", renderAssignGpus));
+  $("#asNoEnd").addEventListener("change", () => { $("#asEnd").disabled = $("#asNoEnd").checked; renderAssignGpus(); });
   $("#asGpus").addEventListener("change", e => {
     const l = e.target.closest(".as-gpu"); if (l) l.classList.toggle("on", e.target.checked);
   });
@@ -2732,7 +2743,7 @@ function renderAssign() {
   sel.value = names.includes(keep) ? keep : "";
   renderAssignGpus();
   // 지금·앞으로의 배정 목록
-  const nos = SERVERS.filter(s => s.assigned).map(s => s.no);
+  const nos = SERVERS.filter(s => reservable(s)).map(s => s.no);
   const rows = DB_ROWS.filter(r => nos.includes(r.server)).sort((a, b) => a.server - b.server || Date.parse(a.start_at) - Date.parse(b.start_at));
   $("#asList").innerHTML = rows.length ? `
     <table class="ad-table">
@@ -2750,7 +2761,7 @@ function renderAssign() {
 
 function renderAssignGpus() {
   const s = srvOf($("#asServer").value); if (!s) { $("#asGpus").innerHTML = ""; return; }
-  const a = fromKstInput($("#asStart").value), b = fromKstInput($("#asEnd").value);
+  const a = fromKstInput($("#asStart").value), b = $("#asNoEnd").checked ? Infinity : fromKstInput($("#asEnd").value);
   const picked = new Set([...document.querySelectorAll("#asGpus input:checked")].map(i => +i.value));
   const total = gpuCounts(s).total;
   $("#asGpus").innerHTML = Array.from({ length: total }, (_, g) => {
@@ -2765,19 +2776,20 @@ async function submitAssign(e) {
   e.preventDefault();
   const msg = $("#asMsg"); msg.className = "form-msg";
   const gpus = [...document.querySelectorAll("#asGpus input:checked")].map(i => +i.value);
-  const a = fromKstInput($("#asStart").value), b = fromKstInput($("#asEnd").value);
+  const noEnd = $("#asNoEnd").checked;
+  const a = fromKstInput($("#asStart").value), b = noEnd ? Infinity : fromKstInput($("#asEnd").value);
   const who = $("#asUser").value;
-  const err = !who ? L("Pick a user.", "사용자를 고르세요.") : !gpus.length ? L("Pick at least one GPU.", "GPU를 하나 이상 고르세요.") : !(b > a) ? L("End must be after start.", "종료는 시작보다 뒤여야 합니다.") : "";
+  const err = !who ? L("Pick a user.", "사용자를 고르세요.") : !gpus.length ? L("Pick at least one GPU.", "GPU를 하나 이상 고르세요.") : isNaN(a) ? L("Pick a start time.", "시작 시각을 고르세요.") : !(b > a) ? L("End must be after start.", "종료는 시작보다 뒤여야 합니다.") : "";
   if (err) { msg.className = "form-msg err"; msg.textContent = err; return; }
   $("#asSubmit").disabled = true; msg.textContent = "";
   const { error } = await sb.rpc("admin_assign", {
     p_username: who, p_server: +$("#asServer").value, p_gpu_ids: gpus,
-    p_start: new Date(a).toISOString(), p_end: new Date(b).toISOString(),
+    p_start: new Date(a).toISOString(), p_end: noEnd ? null : new Date(b).toISOString(),
   });
   $("#asSubmit").disabled = false;
   if (error) { msg.className = "form-msg err"; msg.textContent = error.message || L("Could not assign.", "배정하지 못했습니다."); return; }
   msg.className = "form-msg ok";
-  msg.textContent = L(`Assigned ${srvName(+$("#asServer").value)} GPU ${gpuIdLabel(gpus)} to ${who}.`, `${who}에게 ${srvName(+$("#asServer").value)} GPU ${gpuIdLabel(gpus)}을 배정했습니다.`);
+  msg.textContent = L(`Assigned ${srvName(+$("#asServer").value)} GPU ${gpuIdLabel(gpus)} to ${who}${noEnd ? " with no end date" : ""}.`, `${who}에게 ${srvName(+$("#asServer").value)} GPU ${gpuIdLabel(gpus)}을 ${noEnd ? "종료 없이 " : ""}배정했습니다.`);
   document.querySelectorAll("#asGpus input:checked").forEach(i => i.checked = false);
   await loadReservations();
 }
