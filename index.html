@@ -428,6 +428,14 @@ html[lang="ko"] [data-lang="en"], html:not([lang="ko"]) [data-lang="ko"] { displ
 .ad-note { font-size: .78rem; color: var(--soft); }
 .ad-sub { flex-basis: 100%; order: 3; font-size: .76rem; color: var(--muted); }
 .ad-assign { padding: 0; overflow: hidden; }
+.ad-usage { padding: 0; overflow: hidden; }
+.ad-usage h2 i { color: var(--accent); margin-right: 4px; }
+.gu-table th.srv-h { text-align: center; border-left: 1px solid var(--border); }
+.gu-table td.gu-c, .gu-table th.gu-c { text-align: right; font-variant-numeric: tabular-nums; }
+.gu-table td.gu-first, .gu-table th.gu-first { border-left: 1px solid var(--border); }
+.gu-table td b { color: var(--ink); font-weight: 600; }
+.gu-table td small { color: var(--soft); font-size: .72rem; margin-left: 4px; }
+.gu-per { color: var(--ink); font-weight: 600; }
 .ad-assign h2 i { color: var(--accent); margin-right: 4px; }
 .as-form { padding: 16px 18px 6px; border-bottom: 1px solid var(--border); }
 .as-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
@@ -1190,6 +1198,18 @@ footer {
         </div>
       </form>
       <div class="as-list" id="asList"></div>
+    </div>
+
+    <div class="card ad-usage" id="guCard" hidden>
+      <div class="st-board-head">
+        <h2><i class="fa-solid fa-chart-column"></i> <span data-ko="GPU 사용 통계">GPU usage</span> <small class="st-count" data-ko="Server 1, 2 · 평균 사용률과 VRAM">Server 1, 2 · average utilization and VRAM</small></h2>
+        <div class="seg" id="guPeriod">
+          <button type="button" data-p="week" data-ko="주별">Weekly</button>
+          <button type="button" data-p="month" class="on" data-ko="월별">Monthly</button>
+        </div>
+        <small class="ad-sub" data-ko="서버가 1분마다 보내는 GPU 상태의 평균입니다. 서버가 꺼져 있던 시간은 빠집니다. 사용 중 = nvidia-smi에 프로세스가 있던 시간 비율.">Averages of the GPU status the servers send every minute. Time a server was off is left out. Busy = share of time a process was on the GPU.</small>
+      </div>
+      <div class="st-table-wrap" id="guTable"></div>
     </div>
 
     <div class="card st-board">
@@ -1969,7 +1989,7 @@ function setLang(next) {
   applyLang();
   fillReportServers();
   renderAuth(); renderReports(); loadSlots();
-  if (IS_ADMIN) { renderAdmin(); renderAssign(); }
+  if (IS_ADMIN) { renderAdmin(); renderAssign(); renderGpuUsage(); }
   else if (currentView() === "admin") loadAdmin();
 }
 
@@ -2545,6 +2565,7 @@ const AD = { rows: null, error: "", q: "", saved: null };
 async function loadAdmin() {
   const box = $("#adTable");
   $(".ad-assign").hidden = !(sb && user && IS_ADMIN);
+  $("#guCard").hidden = !(sb && user && IS_ADMIN);
   if (!sb || !user || !IS_ADMIN) {
     AD.rows = null;
     box.innerHTML = `<div class="st-empty">${user ? L("Admins only.", "관리자만 볼 수 있습니다.") : L("Log in with an admin account to use this page.", "관리자 계정으로 로그인하세요.")}</div>`;
@@ -2552,11 +2573,74 @@ async function loadAdmin() {
     return;
   }
   if (!AD.rows) box.innerHTML = `<div class="st-empty">${L("Loading…", "불러오는 중…")}</div>`;
+  loadGpuUsage();
   const { data, error } = await sb.rpc("admin_list_access");
   AD.error = error ? (error.message || L("Could not load.", "불러오지 못했습니다.")) : "";
   AD.rows = error ? [] : (data || []);
   renderAdmin();
   renderAssign();
+}
+
+// ---------- GPU 사용 통계 (관리자만, supabase/gpu_usage_stats.sql) ----------
+const GU = { period: "month", rows: null, error: "", at: 0 };
+const GU_SERVERS = [1, 2];   // 통계에 보일 서버
+
+async function loadGpuUsage(force = false) {
+  if (!sb || !user || !IS_ADMIN) return;
+  if (!force && GU.rows && Date.now() - GU.at < 5 * 60000) { renderGpuUsage(); return; }
+  if (!GU.rows) renderGpuUsage();
+  const { data, error } = await sb.rpc("admin_gpu_usage", { p_period: GU.period, p_count: GU.period === "week" ? 8 : 6 });
+  GU.at = Date.now();
+  GU.error = error ? (/admin_gpu_usage/.test(error.message || "") || error.code === "PGRST202"
+    ? L("Not set up yet: run <code>supabase/gpu_usage_stats.sql</code> in the Supabase SQL Editor.", "아직 설정 전입니다: Supabase SQL Editor에서 <code>supabase/gpu_usage_stats.sql</code>을 실행하세요.")
+    : esc(error.message || L("Could not load.", "불러오지 못했습니다."))) : "";
+  GU.rows = error ? [] : (data || []);
+  renderGpuUsage();
+}
+
+function renderGpuUsage() {
+  const box = $("#guTable"); if (!box) return;
+  document.querySelectorAll("#guPeriod button").forEach(b => b.classList.toggle("on", b.dataset.p === GU.period));
+  if (!GU.rows) { box.innerHTML = `<div class="st-empty">${L("Loading…", "불러오는 중…")}</div>`; return; }
+  if (GU.error) { box.innerHTML = `<div class="st-empty">${GU.error}</div>`; return; }
+  const rows = GU.rows.filter(r => GU_SERVERS.includes(r.server));
+  if (!rows.length) {
+    box.innerHTML = `<div class="st-empty">${L("No data yet. Records start once gpu_usage_stats.sql has been run and the servers report.", "아직 기록이 없습니다. gpu_usage_stats.sql을 실행한 뒤 서버가 보고하면서부터 쌓입니다.")}</div>`;
+    return;
+  }
+  const loc = lang === "ko" ? "ko-KR" : "en-US";
+  const label = d => {
+    const a = new Date(d + "T00:00:00");
+    if (GU.period === "month") return a.toLocaleDateString(loc, { year: "numeric", month: "long" });
+    const b = new Date(a); b.setDate(b.getDate() + 6);
+    const f = x => `${x.getMonth() + 1}/${x.getDate()}`;
+    return `${f(a)} – ${f(b)}`;
+  };
+  const periods = [...new Set(rows.map(r => r.period_start))].sort().reverse();
+  const pct = v => v == null || !isFinite(v) ? "–" : `${Math.round(v)}%`;
+  const cell = (period, no) => {
+    const g = rows.filter(r => r.period_start === period && r.server === no);
+    const n = g.reduce((x, r) => x + +r.samples, 0);
+    if (!n) return `<td class="gu-c gu-first">–</td><td class="gu-c">–</td><td class="gu-c">–</td>`;
+    const util = g.reduce((x, r) => x + r.avg_util * r.samples, 0) / n;
+    const memUsed = g.reduce((x, r) => x + r.avg_mem_used * r.samples, 0);
+    const memCap = g.reduce((x, r) => x + r.mem_total * r.samples, 0);
+    const busy = g.reduce((x, r) => x + +r.busy_samples, 0) / n * 100;
+    const hours = n / Math.max(g.length, 1) / 60;
+    const tip = g.map(r => `GPU ${r.gpu}: ${pct(+r.avg_util)} · ${(r.avg_mem_used / 1024).toFixed(1)} / ${(r.mem_total / 1024).toFixed(0)} GB`).join("\n")
+      + "\n" + L(`${hours.toFixed(0)} h of data`, `기록 ${hours.toFixed(0)}시간`);
+    return `<td class="gu-c gu-first" title="${esc(tip)}"><b>${pct(util)}</b></td>
+      <td class="gu-c" title="${esc(tip)}"><b>${pct(memCap ? memUsed / memCap * 100 : null)}</b><small>${(memUsed / n / 1024).toFixed(1)} GB</small></td>
+      <td class="gu-c">${pct(busy)}</td>`;
+  };
+  box.innerHTML = `<table class="ad-table gu-table">
+    <thead>
+      <tr><th rowspan="2">${GU.period === "week" ? L("Week", "주") : L("Month", "월")}</th>
+        ${GU_SERVERS.map(no => `<th class="srv-h" colspan="3">${esc(srvModel(no))}</th>`).join("")}</tr>
+      <tr>${GU_SERVERS.map(() => `<th class="gu-c gu-first">${L("Avg util", "평균 사용률")}</th><th class="gu-c">${L("Avg VRAM", "평균 VRAM")}</th><th class="gu-c">${L("Busy", "사용 중")}</th>`).join("")}</tr>
+    </thead>
+    <tbody>${periods.map(p => `<tr><td class="gu-per">${esc(label(p))}</td>${GU_SERVERS.map(no => cell(p, no)).join("")}</tr>`).join("")}</tbody>
+  </table>`;
 }
 
 function renderAdmin() {
@@ -2601,6 +2685,10 @@ async function saveAccess(name) {
 }
 
 function setupAdminUI() {
+  document.querySelectorAll("#guPeriod button").forEach(b => b.addEventListener("click", () => {
+    if (GU.period === b.dataset.p) return;
+    GU.period = b.dataset.p; GU.rows = null; loadGpuUsage(true);
+  }));
   $("#adSearch").addEventListener("input", e => { AD.q = e.target.value; if (AD.rows) renderAdmin(); });
   $("#adTable").addEventListener("change", e => {
     const b = e.target.closest("input[data-ad-user]");
