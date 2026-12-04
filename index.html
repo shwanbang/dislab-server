@@ -1318,7 +1318,6 @@ const SHOW_HOST = true;
 const SERVERS = [
   { no: 1, gpus: [{ model: "L40S",         count: 8 }], host: "143.248.92.14", status: "available" },
   { no: 2, gpus: [{ model: "RTX PRO 6000", count: 4 }], host: "143.248.92.81", status: "available" },
-  { no: 3, gpus: [{ model: "RTX PRO 6000", count: 8 }], host: "143.248.91.41", status: "available", liveOnly: true },   // GPU Live에만 보임, 예약 없음
   // 관리자 배정 서버: Reservation 탭에 보이지만 신청은 안 받음. 관리자가 Admin 탭에서 사용자·GPU·기간을 정함. GPU Live 연결 없음
   { no: 4, name: "H200-alpha", gpus: [{ model: "H200", count: 8 }], status: "available", assigned: true },
   { no: 5, name: "H200-beta",  gpus: [{ model: "H200", count: 8 }], status: "available", assigned: true },
@@ -1642,7 +1641,7 @@ function renderLive() {
   const sample = liveSample();
   let busy = 0, total = 0, utilSum = 0, utilN = 0;
 
-  // 관리자가 권한을 준 서버만 (canUse — Admin 탭). GPU Live 전용 서버(Server 3)는 로그인해야 보임
+  // 관리자가 권한을 준 서버만 (canUse — Admin 탭)
   grid.innerHTML = SERVERS.filter(s => canUse(s) && hasLive(s) && (user || !s.liveOnly)).map(s => {
     const l = LIVE[s.no], live = liveFor(s);
     const head = `<div class="lv-head">
@@ -2547,8 +2546,10 @@ function setupAuthUI() {
 
 /* ---------- 관리자 + 사용자별 서버 권한 (supabase/admin_access.sql) ---------- */
 // 그 사용자가 쓸 수 있는 서버만 Reservation 탭(서버 카드, 신청 폼, 위 숫자)과 GPU Live에 보임. Statistics·Schedule은 모두에게 같음
-const canUse = s => !MY_SERVERS || MY_SERVERS.includes(s.no);
-// liveOnly 서버(SERVERS 설정)는 GPU Live에만 보이고 Reservation 탭·Statistics 용량에는 안 들어감
+// DB에서 받은 비공개 서버(hidden)는 볼 권한이 있을 때만 SERVERS에 들어 있음
+// (관리자 전원 + 관리자가 Admin 탭에서 체크해 준 사람만 granted)
+const canUse = s => s.hidden ? !!s.granted : !MY_SERVERS || MY_SERVERS.includes(s.no);
+// liveOnly 서버는 GPU Live에만 보이고 Reservation 탭·Statistics 용량에는 안 들어감
 const reservable = s => !s.liveOnly;
 // assigned 서버(H200)는 관리자가 배정만 함 → 신청 폼에 없고, GPU Live에도 없음
 const selfServe = s => reservable(s) && !s.assigned;
@@ -2559,12 +2560,19 @@ const srvShort = no => srvOf(no)?.name || `S${no}`;            // Schedule 같�
 
 async function loadAccess() {
   MY_SERVERS = null; IS_ADMIN = false;
+  let extra = [];
   if (sb && user) {
     // admin_access.sql을 아직 안 돌렸으면 함수가 없음 → 오류 무시, 모든 서버 보임
-    const [m, a] = await Promise.all([sb.rpc("my_servers"), sb.rpc("is_admin")]);
+    const [m, a, h] = await Promise.all([sb.rpc("my_servers"), sb.rpc("is_admin"), sb.rpc("my_hidden_servers")]);
     if (!m.error && Array.isArray(m.data)) MY_SERVERS = m.data;
     if (!a.error) IS_ADMIN = !!a.data;
+    // 비공개 서버: 페이지 소스에는 없고, 볼 권한이 있는 사람에게만 DB가 설정을 내려 줌
+    if (!h.error && Array.isArray(h.data)) extra = h.data.map(r => ({ status: "available", ...(r.config || {}), no: r.no, hidden: true, granted: !!r.granted }));
   }
+  for (let i = SERVERS.length - 1; i >= 0; i--) if (SERVERS[i].hidden) SERVERS.splice(i, 1);
+  SERVERS.push(...extra);
+  SERVERS.sort((x, y) => x.no - y.no);
+  if (!user) Object.keys(LIVE).forEach(k => { if (!srvOf(k)) delete LIVE[k]; });
   $("#adminLink").hidden = !IS_ADMIN;
   renderFormOptions(); renderServers(); renderStats(); renderLive(); loadSlots();
   if (currentView() === "admin") loadAdmin();
@@ -2666,7 +2674,8 @@ function renderAdmin() {
     <table class="ad-table">
       <thead><tr><th>${L("User", "사용자")}</th>${srvs.map(s => `<th class="c">${esc(srvName(s.no))}${s.liveOnly ? `<br><small>${L("GPU Live only", "GPU 현황만")}</small>` : s.assigned ? `<br><small>${L("Assigned", "관리자 배정")}</small>` : ""}</th>`).join("")}<th>${L("Access", "권한")}</th></tr></thead>
       <tbody>${list.map(r => {
-        const has = no => !r.servers || r.servers.includes(no);
+        // 비공개 서버는 "모든 서버"(null)에 포함되지 않음 → 명시적으로 준 사람만
+        const has = no => srvOf(no)?.hidden ? !!r.servers?.includes(no) : !r.servers || r.servers.includes(no);
         const n = srvs.filter(s => has(s.no)).length;
         const sum = !r.servers ? `<span class="ad-sum">${L("All servers", "모든 서버")}</span>`
           : n ? `<span class="ad-sum limited">${(x => L(`Only ${x}`, `${x}만`))(srvs.filter(s => has(s.no)).map(s => srvName(s.no)).join(", "))}</span>`
@@ -2683,7 +2692,8 @@ function renderAdmin() {
 async function saveAccess(name) {
   const boxes = [...document.querySelectorAll(`#adTable input[data-ad-user="${CSS.escape(name)}"]`)];
   const picked = boxes.filter(b => b.checked).map(b => +b.dataset.adSrv);
-  const all = picked.length === boxes.length;
+  // 공개 서버 전부 + 비공개 서버 없음 = 제한 없음(null)
+  const all = boxes.every(b => b.checked === !srvOf(b.dataset.adSrv)?.hidden);
   boxes.forEach(b => b.disabled = true);
   const { data, error } = await sb.rpc("admin_set_access", { p_username: name, p_servers: all ? null : picked });
   const row = AD.rows.find(r => r.username === name);
@@ -2711,7 +2721,7 @@ const kstInput = ms => new Date(ms).toLocaleString("sv-SE", { timeZone: "Asia/Se
 const fromKstInput = v => v ? Date.parse(v + ":00+09:00") : NaN;
 
 function setupAssignForm() {
-  const assigned = SERVERS.filter(s => reservable(s));   // GPU Live 전용(Server 3)만 빼고 모든 서버
+  const assigned = SERVERS.filter(s => reservable(s));   // GPU Live 전용 서버만 빼고 모든 서버
   $("#asServer").innerHTML = assigned.map(s => `<option value="${s.no}">${esc(srvName(s.no))} · ${s.gpus.map(g => `${g.model} × ${g.count}`).join(", ")}</option>`).join("");
   const start = Math.ceil(Date.now() / 3600000) * 3600000;   // 다음 정각
   $("#asStart").value = kstInput(start);
@@ -2939,7 +2949,7 @@ const srvModel = no => {
 function fillReportServers() {
   const sel = $("#rpServer"), keep = sel.value;
   sel.innerHTML = `<option value="">${L("Not server-specific", "특정 서버 아님")}</option>` +
-    SERVERS.filter(s => !s.liveOnly).map(s => `<option value="${s.no}">${esc(srvModel(s.no))}</option>`).join("");   // GPU Live 전용(Server 3)은 뺌
+    SERVERS.filter(s => !s.liveOnly).map(s => `<option value="${s.no}">${esc(srvModel(s.no))}</option>`).join("");   // GPU Live 전용 서버는 뺌
   sel.value = keep;
 }
 
