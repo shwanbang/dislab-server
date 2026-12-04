@@ -2776,7 +2776,7 @@ function reportRow(r) {
   const mine = user && r.user_id === user.id, canEdit = mine || RP.admin, open = RP.open === r.id;
   const meta = [
     `<span class="rp-cat">${esc(rpCat(r.category))}</span>`,
-    r.server ? `<span>${esc(srvName(r.server))}</span>` : "",
+    r.server ? `<span>${esc(srvModel(r.server))}</span>` : "",
     `<span>${userDot(r.username)}${esc(r.username)}${mine ? ` <em>${t("sched.you")}</em>` : ""}</span>`,
     `<span title="${esc(kstStamp(r.created_at))} KST">${esc(rpAgo(r.created_at))}</span>`,
     r.nComments ? `<span><i class="fa-regular fa-comment"></i> ${r.nComments}</span>` : "",
@@ -2830,10 +2830,16 @@ async function rpCall(fn, args, btn) {
   return data ?? true;
 }
 
+// "Server 1 (L40S)" — 이름에 모델이 이미 들어 있으면(H200-alpha) 그대로
+const srvModel = no => {
+  const s = srvOf(no), m = s?.gpus.map(g => g.model).join(", ");
+  return m && !srvName(no).includes(m) ? `${srvName(no)} (${m})` : srvName(no);
+};
+
 function fillReportServers() {
   const sel = $("#rpServer"), keep = sel.value;
   sel.innerHTML = `<option value="">${L("Not server-specific", "특정 서버 아님")}</option>` +
-    SERVERS.map(s => `<option value="${s.no}">${esc(srvName(s.no))}</option>`).join("");
+    SERVERS.filter(s => !s.liveOnly).map(s => `<option value="${s.no}">${esc(srvModel(s.no))}</option>`).join("");   // GPU Live 전용(Server 3)은 뺌
   sel.value = keep;
 }
 
