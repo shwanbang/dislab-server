@@ -894,7 +894,7 @@ footer {
             </div>
             <div class="field">
               <label for="hours" data-i18n="form.hours"></label>
-              <input id="hours" type="number" min="1" max="96" step="1" inputmode="numeric" required>
+              <input id="hours" type="number" min="1" max="192" step="1" inputmode="numeric" required>
             </div>
           </div>
           <small class="form-hint" id="limitHint"></small>
@@ -1034,8 +1034,8 @@ footer {
         </ul>
         <h2><span class="n">2</span>예약 한도</h2>
         <ul>
-          <li>한 번 신청은 <b>GPU 장수 × 사용 시간 ≤ 96 GPU-시간</b>
-            <ul><li>1장 96시간, 2장 48시간, 3장 32시간, 4장 24시간 …</li></ul></li>
+          <li>한 번 신청은 <b>GPU 장수 × 사용 시간 ≤ 192 GPU-시간</b>
+            <ul><li>1장 192시간, 2장 96시간, 3장 64시간, 4장 48시간, 8장 24시간</li></ul></li>
           <li>서버마다 <b>사용 중 1건 + 대기 1건</b>까지 가질 수 있습니다.</li>
           <li>같은 서버에서 사용 중이면, 다음 예약은 지금 예약이 끝난 뒤로 잡힙니다.</li>
           <li>다른 서버는 동시에 사용할 수 있습니다.</li>
@@ -1062,8 +1062,8 @@ footer {
         </ul>
         <h2><span class="n">2</span>Limits</h2>
         <ul>
-          <li>One request: <b>GPUs × hours ≤ 96 GPU-hours</b>
-            <ul><li>1 GPU for 96 h, 2 for 48 h, 3 for 32 h, 4 for 24 h …</li></ul></li>
+          <li>One request: <b>GPUs × hours ≤ 192 GPU-hours</b>
+            <ul><li>1 GPU for 192 h, 2 for 96 h, 3 for 64 h, 4 for 48 h, 8 for 24 h</li></ul></li>
           <li>Per server you can hold <b>1 running + 1 waiting</b> reservation.</li>
           <li>If you are using a server, your next reservation there starts after the current one ends.</li>
           <li>You can use different servers at the same time.</li>
@@ -1377,11 +1377,11 @@ const I18N = {
     "form.start": "시작일", "form.startTip": "선택한 날 11:00 시작",
     "form.end": "종료일", "form.endTip": "다음 날 11:00 종료",
     "form.gpuCount": "GPU 개수", "form.hours": "사용 시간",
-    "form.maxHours": "GPU {g}장이면 최대 {h}시간 · 한 요청당 96 GPU·시간",
+    "form.maxHours": "GPU {g}장이면 최대 {h}시간 · 한 요청당 192 GPU·시간",
     "form.earliest": "가장 빠른 시작 · 누르면 채워짐", "form.now": "지금",
     "form.startsNow": "지금 신청하면 <b>바로 시작</b>", "form.availTitle": "이 서버에서 비어 있는 GPU · 장수별", "form.startsAt": "<b>{t}</b>에 시작 (약 {h}시간 뒤)",
     "form.scheduled": "확정: 서버 {s} · GPU {ids} · {start} → {end}",
-    "form.errLimit": "한 요청은 96 GPU·시간까지입니다 (1×96h, 2×48h, 3×32h, 4×24h).",
+    "form.errLimit": "한 요청은 192 GPU·시간까지입니다 (1×192h, 2×96h, 3×64h, 4×48h).",
     "sched.start": "시작", "sched.end": "종료", "sched.time": "시간", "sched.running": "사용 중", "sched.upcoming": "예정", "sched.you": "나", "req.running": "사용 중", "req.scheduled": "예정",
     "req.release": "반납", "req.confirmRelease": "지금 GPU를 반납할까요? 예약이 바로 끝납니다.",
     "card.more": "GPU 배정 현황",
@@ -1405,7 +1405,7 @@ const I18N = {
 
     "guide.title": "예약 방법",
     "guide.desc": "예약은 자동으로 잡힙니다. GPU가 비는 가장 빠른 시각으로 배정되고 바로 확정됩니다.",
-    "guide.r1t": "96 GPU·시간", "guide.r1": "한 요청은 <b>GPU 장수 × 시간 ≤ 96</b> (1×96h, 2×48h, 3×32h, 4×24h).",
+    "guide.r1t": "192 GPU·시간", "guide.r1": "한 요청은 <b>GPU 장수 × 시간 ≤ 192</b> (1×192h, 2×96h, 3×64h, 4×48h).",
     "guide.r2t": "서버마다 진행 1 + 대기 1", "guide.r2": "서버마다 <b>사용 중 1건</b>과 <b>대기 1건</b>까지 가질 수 있습니다. 다른 서버는 동시에 쓸 수 있습니다.",
     "guide.r3t": "점검 중 서버", "guide.r3": "<b>점검 중</b>으로 표시된 서버는 예약할 수 없습니다.",
     "guide.r4t": "시작 후 반납 불가", "guide.r4": "취소는 예약이 <b>시작되기 전</b>에만 됩니다. 시작되면 종료 시각까지 그 GPU는 내 몫이니 필요한 시간만 예약하세요.",
@@ -1460,11 +1460,11 @@ const I18N = {
     "form.start": "Start", "form.startTip": "Starts at 11:00 on this date",
     "form.end": "End", "form.endTip": "Ends at 11:00 the next day",
     "form.gpuCount": "Number of GPUs", "form.hours": "Hours",
-    "form.maxHours": "Up to {h} h with {g} GPU(s) · 96 GPU-hours per request",
+    "form.maxHours": "Up to {h} h with {g} GPU(s) · 192 GPU-hours per request",
     "form.earliest": "Earliest start · click to fill in", "form.now": "Now",
     "form.startsNow": "Starts <b>now</b> if you reserve", "form.availTitle": "Free on this server · by number of GPUs", "form.startsAt": "Starts <b>{t}</b> (in about {h} h)",
     "form.scheduled": "Scheduled: Server {s} · GPU {ids} · {start} → {end}",
-    "form.errLimit": "Limit is 96 GPU-hours per request (1×96h, 2×48h, 3×32h, 4×24h).",
+    "form.errLimit": "Limit is 192 GPU-hours per request (1×192h, 2×96h, 3×64h, 4×48h).",
     "sched.start": "Start", "sched.end": "End", "sched.time": "Time", "sched.running": "Running now", "sched.upcoming": "Upcoming", "sched.you": "you", "req.running": "Running", "req.scheduled": "Scheduled",
     "req.release": "Release", "req.confirmRelease": "Release your GPUs now? Your reservation ends immediately.",
     "card.more": "GPU allocation",
@@ -1488,7 +1488,7 @@ const I18N = {
 
     "guide.title": "How to Reserve",
     "guide.desc": "Reservations are scheduled automatically: you get the earliest time your GPUs are free, and it is confirmed right away.",
-    "guide.r1t": "96 GPU-hours", "guide.r1": "Each request: <b>GPUs × hours ≤ 96</b> (1×96h, 2×48h, 3×32h, 4×24h).",
+    "guide.r1t": "192 GPU-hours", "guide.r1": "Each request: <b>GPUs × hours ≤ 192</b> (1×192h, 2×96h, 3×64h, 4×48h).",
     "guide.r2t": "1 running + 1 waiting per server", "guide.r2": "On each server you can hold <b>one running</b> and <b>one upcoming</b> reservation. You can use different servers at the same time.",
     "guide.r3t": "Maintenance", "guide.r3": "Servers marked <b>Maintenance</b> cannot be reserved.",
     "guide.r4t": "No release after start", "guide.r4": "You can cancel only <b>before</b> your reservation starts. Once it starts, the GPUs are yours until the end time, so reserve only the hours you need.",
@@ -2325,8 +2325,9 @@ async function submitReservation(e) {
   await loadSlots();
 }
 
-// 한 요청 한도: GPU 장수 × 시간 ≤ 96, 시간 ≤ 96
-const maxHoursFor = g => Math.min(96, Math.floor(96 / Math.max(1, g)));
+// 한 요청 한도: GPU 장수 × 시간 ≤ 192, 시간 ≤ 192
+const MAX_GPU_HOURS = 192;
+const maxHoursFor = g => Math.min(MAX_GPU_HOURS, Math.floor(MAX_GPU_HOURS / Math.max(1, g)));
 
 // 서버를 고르면 GPU 장수 선택지와 "장수별 가장 빠른 시작" 목록을 채움
 function renderGpuOptions() {
