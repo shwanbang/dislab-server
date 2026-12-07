@@ -1427,7 +1427,7 @@ const I18N = {
     "foot.links": "링크", "foot.contact": "연락처",
 
     "stats.title": "통계",
-    "stats.desc": "예약 시스템 기준 GPU 사용량입니다. GPU-시간으로 셉니다 (GPU 1장을 1시간 = 1 GPU-시간).",
+    "stats.desc": "Server 1·2의 예약 기준 GPU 사용량입니다. GPU-시간으로 셉니다 (GPU 1장을 1시간 = 1 GPU-시간).",
   },
   en: {
     "nav.servers": "Reservation", "nav.guide": "How to Reserve", "nav.rules": "Lab Rules", "nav.stats": "Statistics", "nav.gpuLive": "GPU Live",
@@ -1510,7 +1510,7 @@ const I18N = {
     "foot.links": "Links", "foot.contact": "Contact",
 
     "stats.title": "Statistics",
-    "stats.desc": "GPU usage from the reservation system, counted in GPU-hours (1 GPU for 1 hour = 1 GPU-hour).",
+    "stats.desc": "GPU usage on Server 1 and 2 from the reservation system, counted in GPU-hours (1 GPU for 1 hour = 1 GPU-hour).",
   },
 };
 
@@ -1860,7 +1860,7 @@ function renderUsage() {
     return;
   }
   const span = Math.max(0, now - a) / HOUR;
-  const totalGpus = SERVERS.filter(reservable).reduce((x, s) => x + gpuCounts(s).total, 0);
+  const totalGpus = SERVERS.filter(s => statsServer(s.no)).reduce((x, s) => x + gpuCounts(s).total, 0);
   const totalUsed = rows.reduce((x, r) => x + usedHours(r, a, now), 0);
   const started = rows.filter(r => { const t0 = Date.parse(r.start_at); return t0 >= a && t0 <= now; });
   const running = rows.filter(isRunning);
@@ -2237,8 +2237,9 @@ async function loadHistory(force = false) {
   PENALTIES = (p.error ? [] : (p.data || [])).filter(x => Date.parse(x.created_at) >= STATS_FROM);
 }
 // Statistics 계산용: 지난 기록 + 현재·예정 (같은 예약이면 최신인 DB_ROWS 쪽)
-// Statistics에는 페이지에 적힌 공개 서버(Server 1·2, H200-alpha·beta, H100)의 예약만 셈
-const statsServer = no => SERVERS.some(s => s.no === +no && !s.hidden && reservable(s));
+// Statistics에는 로컬 서버(Server 1·2)의 예약만 셈 (H200·H100은 관리자 배정이라 빼고)
+const STATS_SERVERS = [1, 2];
+const statsServer = no => STATS_SERVERS.includes(+no);
 function statsRows() {
   const ids = new Set(DB_ROWS.map(r => r.id));
   return HIST_ROWS.filter(r => !ids.has(r.id)).concat(DB_ROWS).filter(r => statsServer(r.server));
