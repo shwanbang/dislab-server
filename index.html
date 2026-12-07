@@ -2237,9 +2237,11 @@ async function loadHistory(force = false) {
   PENALTIES = (p.error ? [] : (p.data || [])).filter(x => Date.parse(x.created_at) >= STATS_FROM);
 }
 // Statistics 계산용: 지난 기록 + 현재·예정 (같은 예약이면 최신인 DB_ROWS 쪽)
+// Statistics에는 페이지에 적힌 공개 서버(Server 1·2, H200-alpha·beta, H100)의 예약만 셈
+const statsServer = no => SERVERS.some(s => s.no === +no && !s.hidden && reservable(s));
 function statsRows() {
   const ids = new Set(DB_ROWS.map(r => r.id));
-  return HIST_ROWS.filter(r => !ids.has(r.id)).concat(DB_ROWS);
+  return HIST_ROWS.filter(r => !ids.has(r.id)).concat(DB_ROWS).filter(r => statsServer(r.server));
 }
 
 async function loadReservations() {
