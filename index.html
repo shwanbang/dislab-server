@@ -454,6 +454,14 @@ html[lang="ko"] [data-lang="en"], html:not([lang="ko"]) [data-lang="ko"] { displ
 .as-actions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding-bottom: 10px; }
 .as-actions .form-msg { margin: 0; }
 .as-list .ad-table td { white-space: nowrap; }
+.as-btns { display: flex; gap: 6px; justify-content: flex-end; }
+.as-edit td { background: var(--accent-soft); }
+.as-list .ad-table .as-edit td { white-space: normal; }
+.as-edit-box { display: flex; flex-direction: column; gap: 10px; padding: 4px 0; }
+.as-edit-box .as-gpu { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 9px; padding: 6px 10px; font: 500 .82rem 'JetBrains Mono', monospace; cursor: pointer; background: var(--bg); color: var(--text); }
+.as-edit-box .as-gpu.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.as-edit-box .as-actions { padding-bottom: 0; }
+.as-edit-box .as-hint { margin-right: auto; font-size: .78rem; }
 .as-empty { padding: 18px; text-align: center; color: var(--soft); font-size: .84rem; }
 
 
@@ -2736,7 +2744,15 @@ function setupAssignForm() {
     const l = e.target.closest(".as-gpu"); if (l) l.classList.toggle("on", e.target.checked);
   });
   $("#asForm").addEventListener("submit", submitAssign);
+  $("#asList").addEventListener("change", e => {
+    const l = e.target.closest(".as-gpu"); if (l) l.classList.toggle("on", e.target.checked);
+  });
   $("#asList").addEventListener("click", async e => {
+    const ed = e.target.closest("[data-as-edit]");
+    if (ed) { AS_EDIT = AS_EDIT === +ed.dataset.asEdit ? null : +ed.dataset.asEdit; renderAssign(); return; }
+    if (e.target.closest("[data-as-close]")) { AS_EDIT = null; renderAssign(); return; }
+    const sv = e.target.closest("[data-as-save]");
+    if (sv) { await saveAssignGpus(+sv.dataset.asSave, sv); return; }
     const b = e.target.closest("[data-as-cancel]"); if (!b) return;
     const running = b.dataset.running === "true";
     if (!confirm(running ? L("End this assignment now? The GPUs are freed immediately.", "이 배정을 지금 끝낼까요? GPU가 바로 비워집니다.") : L("Cancel this assignment?", "이 배정을 취소할까요?"))) return;
@@ -2768,9 +2784,46 @@ function renderAssign() {
         <td><code>${gpuIdLabel(r.gpu_ids)}</code></td>
         <td>${esc(kstStamp(r.start_at))} → ${esc(kstStamp(r.end_at))}</td>
         <td>${isRunning(r) ? `<span class="ad-sum limited">${L("In use", "사용 중")}</span>` : `<span class="ad-sum">${L("Upcoming", "예정")}</span>`}</td>
-        <td><button class="sr-btn" type="button" data-as-cancel="${r.id}" data-running="${isRunning(r)}">${isRunning(r) ? L("End now", "지금 종료") : L("Cancel", "취소")}</button></td>
-      </tr>`).join("")}</tbody>
+        <td class="as-btns"><button class="sr-btn" type="button" data-as-edit="${r.id}">${L("Change GPUs", "GPU 변경")}</button><button class="sr-btn" type="button" data-as-cancel="${r.id}" data-running="${isRunning(r)}">${isRunning(r) ? L("End now", "지금 종료") : L("Cancel", "취소")}</button></td>
+      </tr>${AS_EDIT === r.id ? assignEditRow(r) : ""}`).join("")}</tbody>
     </table>` : `<div class="as-empty">${L("No current or upcoming assignments.", "지금이나 앞으로의 배정이 없습니다.")}</div>`;
+}
+
+// 배정·예약의 GPU 번호 바꾸기 (admin_change_gpus.sql)
+let AS_EDIT = null;   // 지금 GPU를 고치고 있는 예약 id
+function assignEditRow(r) {
+  const s = srvOf(r.server); if (!s) return "";
+  const a = Math.max(Date.parse(r.start_at), Date.now()), b = Date.parse(r.end_at);
+  // 화면이 새로 그려져도(1분마다 갱신) 고르던 것은 유지
+  const cur = document.querySelector(`[data-as-gpus="${r.id}"]`);
+  const picked = cur ? [...cur.querySelectorAll("input:checked")].map(i => +i.value) : r.gpu_ids;
+  const boxes = Array.from({ length: gpuCounts(s).total }, (_, g) => {
+    const clash = DB_ROWS.find(x => x.id !== r.id && x.server === r.server && x.gpu_ids.includes(g) && Date.parse(x.start_at) < b && Date.parse(x.end_at) > a);
+    const on = !clash && picked.includes(g);
+    return `<label class="as-gpu${on ? " on" : ""}${clash ? " busy" : ""}"${clash ? ` title="${esc(clash.username)} · ${esc(kstStamp(clash.start_at))} → ${esc(kstStamp(clash.end_at))}"` : ""}>
+      <input type="checkbox" value="${g}"${on ? " checked" : ""}${clash ? " disabled" : ""}>#${g}${clash ? ` <small>${esc(clash.username)}</small>` : ""}</label>`;
+  }).join("");
+  return `<tr class="as-edit"><td colspan="6">
+    <div class="as-edit-box">
+      <div class="as-gpus" data-as-gpus="${r.id}">${boxes}</div>
+      <div class="as-actions">
+        <span class="as-hint">${L("Greyed out = used by someone else in the remaining period", "회색 = 남은 기간에 다른 사람이 쓰는 GPU")}</span>
+        <span class="form-msg" id="asEditMsg" role="status"></span>
+        <button class="sr-btn" type="button" data-as-close>${L("Close", "닫기")}</button>
+        <button class="text-btn strong" type="button" data-as-save="${r.id}"><i class="fa-solid fa-check"></i> ${L("Save", "저장")}</button>
+      </div>
+    </div></td></tr>`;
+}
+async function saveAssignGpus(id, btn) {
+  const msg = $("#asEditMsg"); msg.className = "form-msg";
+  const gpus = [...document.querySelectorAll(`[data-as-gpus="${id}"] input:checked`)].map(i => +i.value);
+  if (!gpus.length) { msg.className = "form-msg err"; msg.textContent = L("Pick at least one GPU.", "GPU를 하나 이상 고르세요."); return; }
+  btn.disabled = true;
+  const { error } = await sb.rpc("admin_change_gpus", { p_id: id, p_gpu_ids: gpus });
+  btn.disabled = false;
+  if (error) { msg.className = "form-msg err"; msg.textContent = error.message || L("Could not change.", "바꾸지 못했습니다."); return; }
+  AS_EDIT = null;
+  await loadReservations();
 }
 
 function renderAssignGpus() {
