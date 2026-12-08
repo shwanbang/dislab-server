@@ -454,6 +454,13 @@ html[lang="ko"] [data-lang="en"], html:not([lang="ko"]) [data-lang="ko"] { displ
 .as-actions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding-bottom: 10px; }
 .as-actions .form-msg { margin: 0; }
 .as-list .ad-table td { white-space: nowrap; }
+.pick-box { margin: 4px 0 12px; display: flex; flex-direction: column; gap: 8px; }
+.pick-on { display: inline-flex; align-items: center; gap: 6px; font-size: .84rem; color: var(--text); cursor: pointer; }
+.pick-on input { appearance: auto; -webkit-appearance: checkbox; width: 15px; height: 15px; padding: 0; accent-color: var(--accent); }
+.pick-box .as-gpu { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 9px; padding: 6px 10px; font: 500 .82rem 'JetBrains Mono', monospace; cursor: pointer; background: var(--bg); color: var(--text); margin: 0; }
+.pick-box .as-gpu.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.pick-box .as-gpu.swap { border-style: dashed; }
+.pick-box .as-gpu.swap.on { border-style: solid; }
 .as-btns { display: flex; gap: 6px; justify-content: flex-end; }
 .as-edit td { background: var(--accent-soft); }
 .as-list .ad-table .as-edit td { white-space: normal; }
@@ -910,6 +917,11 @@ footer {
           <small class="form-hint" id="limitHint"></small>
           <div class="start-preview" id="startPreview" hidden></div>
           <div class="avail" id="availGrid" hidden></div>
+          <div class="pick-box" id="pickBox" hidden>
+            <label class="pick-on"><input type="checkbox" id="pickOn"> <span id="pickLabel"></span></label>
+            <div class="as-gpus" id="pickGpus" hidden></div>
+            <small class="form-hint" id="pickHint" hidden></small>
+          </div>
           <a class="btn" href="#" data-link="reserve" id="resLink"><span data-i18n="form.go"></span> <i class="fa-solid fa-arrow-right"></i></a>
           <button class="btn" type="submit" id="resSubmit" hidden></button>
           <div class="form-msg" id="formMsg" role="status"></div>
@@ -2326,14 +2338,19 @@ async function submitReservation(e) {
   if (srv.status === "maintenance") return formMsg(t("form.errMaint"));
   if (!Number.isInteger(hours) || hours < 1 || hours > maxHoursFor(gpus)) return formMsg(t("form.errLimit"));
 
+  const ids = pickIds(srv);
+  if (ids && !ids.length) return formMsg(L("Pick at least one GPU.", "GPU를 하나 이상 고르세요."));
   $("#resSubmit").disabled = true;
-  const { data, error } = await sb.rpc("request_reservation", { p_server: srv.no, p_gpus: gpus, p_hours: hours });
+  const { data, error } = ids
+    ? await sb.rpc("request_reservation_gpus", { p_server: srv.no, p_hours: hours, p_gpu_ids: ids })
+    : await sb.rpc("request_reservation", { p_server: srv.no, p_gpus: gpus, p_hours: hours });
   $("#resSubmit").disabled = false;
   if (error) return formMsg(error.message);
   const r = Array.isArray(data) ? data[0] : data;
   formMsg(t("form.scheduled").replace("{s}", r.server).replace("{ids}", gpuIdLabel(r.gpu_ids))
           .replace("{start}", startLabel(r.start_at)).replace("{end}", kstStamp(r.end_at)), true);
   $("#hours").value = "";
+  $("#pickOn").checked = false; PICK = null;
   await loadReservations();
   await loadSlots();
 }
@@ -2392,6 +2409,52 @@ function previewSlot(srv, g, h, serverOnly = false) {
   return null;
 }
 
+// GPU 번호를 직접 골랐을 때: 그 GPU들이 h시간 동안 모두 비는 가장 이른 시각 (DB의 find_slot_ids와 같음)
+function previewSlotIds(srv, ids, h) {
+  const now = Date.now();
+  const from = Math.max(now, ...myRunning(srv.no).map(r => Date.parse(r.end_at)));
+  const rs = DB_ROWS.filter(r => r.server === srv.no && r.gpu_ids.some(g => ids.includes(g)));
+  const candidates = [from, ...rs.map(r => Date.parse(r.end_at)).filter(x => x > from)].sort((a, b) => a - b);
+  for (const t0 of candidates) {
+    if (t0 >= OPEN_END) break;
+    const t1 = t0 + h * 3600000;
+    if (!rs.some(r => Date.parse(r.start_at) < t1 && Date.parse(r.end_at) > t0)) return t0;
+  }
+  return null;
+}
+
+// 이어서 쓰기: 같은 서버에서 쓰는 중이면 다음 예약의 GPU 번호를 직접 고를 수 있음
+let PICK = null;   // 고른 GPU 번호 (null = 자동 배정)
+const pickIds = srv => srv && PICK && $("#pickOn").checked && !$("#pickBox").hidden ? [...PICK].sort((a, b) => a - b) : null;
+function renderPick(srv) {
+  const box = $("#pickBox");
+  const mine = srv ? myRunning(srv.no).sort((a, b) => Date.parse(b.end_at) - Date.parse(a.end_at))[0] : null;
+  if (!sb || !mine || isOpenEnd(mine.end_at) || srv.status === "maintenance") {
+    box.hidden = true; PICK = null; $("#pickOn").checked = false; $("#gpuCount").disabled = !srv;
+    return;
+  }
+  box.hidden = false;
+  $("#pickLabel").textContent = L(`Continue on chosen GPUs (now using ${gpuIdLabel(mine.gpu_ids)})`, `이어서 쓰기: GPU 번호 직접 고르기 (지금 ${gpuIdLabel(mine.gpu_ids)} 사용 중)`);
+  const on = $("#pickOn").checked;
+  $("#pickGpus").hidden = $("#pickHint").hidden = !on;
+  $("#gpuCount").disabled = on;
+  $("#availGrid").hidden = on || $("#availGrid").hidden;
+  if (!on) { PICK = null; return; }
+  if (!PICK) PICK = new Set(mine.gpu_ids);
+  const total = gpuCounts(srv).total, a = Date.parse(mine.end_at);
+  $("#pickGpus").innerHTML = Array.from({ length: total }, (_, g) => {
+    // 내 예약이 끝나는 때에 다른 사람이 쓰고 있거나 쓰기로 한 GPU는 이름 표시 (고르면 시작이 늦어짐)
+    const other = DB_ROWS.filter(r => r.server === srv.no && r.gpu_ids.includes(g) && r.id !== mine.id && Date.parse(r.end_at) > a)
+                         .sort((x, y) => Date.parse(x.start_at) - Date.parse(y.start_at))[0];
+    const cur = mine.gpu_ids.includes(g);
+    return `<label class="as-gpu${PICK.has(g) ? " on" : ""}${other ? " swap" : ""}"${other ? ` title="${esc(other.username)} · ${esc(kstStamp(other.start_at))} → ${esc(kstStamp(other.end_at))}"` : ""}>
+      <input type="checkbox" value="${g}"${PICK.has(g) ? " checked" : ""}>#${g}${cur || other ? ` <small>${[cur ? L("now", "사용 중") : "", other ? esc(other.username) : ""].filter(Boolean).join(" · ")}</small>` : ""}</label>`;
+  }).join("");
+  $("#pickHint").textContent = L("Same GPUs = your job continues without a break. A GPU with a name is booked by that person around then, so picking it may delay the start.",
+                                 "같은 GPU를 고르면 끊김 없이 이어집니다. 이름이 붙은 GPU는 그 무렵 다른 사람이 쓰기로 해서, 고르면 시작이 늦어질 수 있습니다.");
+  if (PICK.size) { $("#gpuCount").value = PICK.size; updateLimitHint(); }
+}
+
 // 내가 그 서버에서 사용 중인 예약 (한도는 서버마다: 같은 서버는 끝난 뒤, 다른 서버는 동시에 가능)
 const myRunning = srvNo => DB_ROWS.filter(r => user && r.user_id === user.id && r.server === srvNo && isRunning(r));
 
@@ -2426,6 +2489,7 @@ function loadSlots() {
   const box = $("#startPreview");
   const srv = SERVERS.find(x => String(x.no) === $("#server").value);
   renderAvailGrid(srv);
+  renderPick(srv);
   if (!sb || !srv) { box.hidden = true; return; }
   box.hidden = false;
   if (srv.status === "maintenance") { box.className = "start-preview wait"; box.textContent = t("form.errMaint"); return; }
@@ -2435,14 +2499,16 @@ function loadSlots() {
   if (!Number.isInteger(h) || h < 1 || h > maxHoursFor(g)) {
     box.className = "start-preview wait"; box.textContent = t("form.errLimit"); return;
   }
-  const start = previewSlot(srv, g, h);
+  const ids = pickIds(srv);
+  if (ids && !ids.length) { box.className = "start-preview wait"; box.textContent = L("Pick at least one GPU.", "GPU를 하나 이상 고르세요."); return; }
+  const start = ids ? previewSlotIds(srv, ids, h) : previewSlot(srv, g, h);
   if (start == null) { box.hidden = true; return; }
   const soon = start <= Date.now() + 60000;
   const waitH = Math.round((start - Date.now()) / 3600000);
   box.className = "start-preview " + (soon ? "now" : "wait");
   box.innerHTML = `<i class="fa-regular ${soon ? "fa-circle-play" : "fa-clock"}"></i> `
     + (soon ? t("form.startsNow") : t("form.startsAt").replace("{t}", startLabel(new Date(start).toISOString())).replace("{h}", waitH))
-    + (typed ? "" : ` <small>(${g} GPU × ${h}h)</small>`);
+    + (ids ? ` <small>(GPU ${gpuIdLabel(ids)})</small>` : typed ? "" : ` <small>(${g} GPU × ${h}h)</small>`);
 }
 
 // 사람마다 고정된 색 (아이디로 정해짐 → 모든 GPU, 모든 화면에서 같은 색)
@@ -2523,6 +2589,13 @@ function setupAuthUI() {
   $("#loginForm").addEventListener("submit", doLogin);
   $("#loginCancel").addEventListener("click", () => $("#loginDialog").close());
   $("#resForm").addEventListener("submit", submitReservation);
+  $("#pickOn").addEventListener("change", () => { PICK = null; loadSlots(); });
+  $("#pickGpus").addEventListener("change", e => {
+    const i = e.target.closest("input"); if (!i || !PICK) return;
+    i.checked ? PICK.add(+i.value) : PICK.delete(+i.value);
+    // 고른 장수의 한도를 넘는 시간은 줄임
+    loadSlots();
+  });
   $("#schedList").addEventListener("click", e => {
     const b = e.target.closest("[data-cancel]");
     if (b) { b.disabled = true; cancelReservation(+b.dataset.cancel, b.dataset.running === "true").finally(() => { b.disabled = false; }); }
