@@ -461,6 +461,8 @@ html[lang="ko"] [data-lang="en"], html:not([lang="ko"]) [data-lang="ko"] { displ
 .as-edit-box .as-gpu { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 9px; padding: 6px 10px; font: 500 .82rem 'JetBrains Mono', monospace; cursor: pointer; background: var(--bg); color: var(--text); }
 .as-edit-box .as-gpu.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 .as-edit-box .as-actions { padding-bottom: 0; }
+.field .as-gpu.swap, .as-edit-box .as-gpu.swap { border-style: dashed; }
+.as-edit-box .as-gpu.swap.on { border-style: solid; }
 .as-edit-box .as-hint { margin-right: auto; font-size: .78rem; }
 .as-empty { padding: 18px; text-align: center; color: var(--soft); font-size: .84rem; }
 
@@ -2789,39 +2791,64 @@ function renderAssign() {
     </table>` : `<div class="as-empty">${L("No current or upcoming assignments.", "지금이나 앞으로의 배정이 없습니다.")}</div>`;
 }
 
-// 배정·예약의 GPU 번호 바꾸기 (admin_change_gpus.sql)
+// 배정·예약의 GPU 번호 바꾸기 (admin_change_gpus.sql). 다른 사람이 쓰는 GPU를 고르면 맞바꿈
 let AS_EDIT = null;   // 지금 GPU를 고치고 있는 예약 id
+// 두 예약이 지금 이후에 겹치는지 (이미 지난 시간은 따지지 않음)
+const overlapAhead = (x, y) => Math.min(Date.parse(x.end_at), Date.parse(y.end_at)) > Math.max(Date.parse(x.start_at), Date.parse(y.start_at), Date.now());
 function assignEditRow(r) {
   const s = srvOf(r.server); if (!s) return "";
-  const a = Math.max(Date.parse(r.start_at), Date.now()), b = Date.parse(r.end_at);
   // 화면이 새로 그려져도(1분마다 갱신) 고르던 것은 유지
   const cur = document.querySelector(`[data-as-gpus="${r.id}"]`);
   const picked = cur ? [...cur.querySelectorAll("input:checked")].map(i => +i.value) : r.gpu_ids;
   const boxes = Array.from({ length: gpuCounts(s).total }, (_, g) => {
-    const clash = DB_ROWS.find(x => x.id !== r.id && x.server === r.server && x.gpu_ids.includes(g) && Date.parse(x.start_at) < b && Date.parse(x.end_at) > a);
-    const on = !clash && picked.includes(g);
-    return `<label class="as-gpu${on ? " on" : ""}${clash ? " busy" : ""}"${clash ? ` title="${esc(clash.username)} · ${esc(kstStamp(clash.start_at))} → ${esc(kstStamp(clash.end_at))}"` : ""}>
-      <input type="checkbox" value="${g}"${on ? " checked" : ""}${clash ? " disabled" : ""}>#${g}${clash ? ` <small>${esc(clash.username)}</small>` : ""}</label>`;
+    const owner = DB_ROWS.find(x => x.id !== r.id && x.server === r.server && x.gpu_ids.includes(g) && overlapAhead(x, r));
+    const on = picked.includes(g);
+    return `<label class="as-gpu${on ? " on" : ""}${owner ? " swap" : ""}"${owner ? ` title="${esc(owner.username)} · ${esc(kstStamp(owner.start_at))} → ${esc(kstStamp(owner.end_at))}"` : ""}>
+      <input type="checkbox" value="${g}"${on ? " checked" : ""}>#${g}${owner ? ` <small>${esc(owner.username)}</small>` : ""}</label>`;
   }).join("");
   return `<tr class="as-edit"><td colspan="6">
     <div class="as-edit-box">
       <div class="as-gpus" data-as-gpus="${r.id}">${boxes}</div>
       <div class="as-actions">
-        <span class="as-hint">${L("Greyed out = used by someone else in the remaining period", "회색 = 남은 기간에 다른 사람이 쓰는 GPU")}</span>
+        <span class="as-hint">${L("A GPU with a name is used by that person. Picking it swaps: they get the GPU you give up.", "이름이 붙은 GPU는 그 사람이 쓰는 중. 고르면 맞바꿈: 그 사람은 여기서 뺀 GPU를 받음")}</span>
         <span class="form-msg" id="asEditMsg" role="status"></span>
         <button class="sr-btn" type="button" data-as-close>${L("Close", "닫기")}</button>
         <button class="text-btn strong" type="button" data-as-save="${r.id}"><i class="fa-solid fa-check"></i> ${L("Save", "저장")}</button>
       </div>
     </div></td></tr>`;
 }
+// r의 GPU를 want로 바꿀 때 필요한 변경 목록. 다른 사람 GPU를 가져오면 그 사람에게 r이 내놓는 GPU를 줌
+function planGpuChange(r, want) {
+  const pool = r.gpu_ids.filter(g => !want.includes(g));   // r이 내놓는 GPU
+  const changes = [{ id: r.id, gpu_ids: want, user: r.username, from: r.gpu_ids }];
+  const others = DB_ROWS.filter(x => x.id !== r.id && x.server === r.server && overlapAhead(x, r) && x.gpu_ids.some(g => want.includes(g)));
+  for (const b of others) {
+    const keep = b.gpu_ids.filter(g => !want.includes(g)), need = b.gpu_ids.length - keep.length;
+    for (let k = 0; k < need; k++) {
+      // b의 남은 기간에 r·b 말고 다른 사람이 안 쓰는 GPU만 줄 수 있음
+      const gi = pool.findIndex(g => !keep.includes(g) && !DB_ROWS.some(x => x.id !== r.id && x.id !== b.id && x.server === b.server && x.gpu_ids.includes(g) && overlapAhead(x, b)));
+      if (gi < 0) return { error: L(`Can't swap with ${b.username}: give up as many GPUs as you take from them (and ones free for their period).`,
+                                    `${b.username}과 맞바꿀 수 없습니다: 가져오는 만큼 GPU를 내놓아야 합니다 (그 사람 기간에 비어 있는 GPU로).`) };
+      keep.push(pool.splice(gi, 1)[0]);
+    }
+    changes.push({ id: b.id, gpu_ids: keep.sort((x, y) => x - y), user: b.username, from: b.gpu_ids });
+  }
+  return { changes };
+}
 async function saveAssignGpus(id, btn) {
   const msg = $("#asEditMsg"); msg.className = "form-msg";
-  const gpus = [...document.querySelectorAll(`[data-as-gpus="${id}"] input:checked`)].map(i => +i.value);
-  if (!gpus.length) { msg.className = "form-msg err"; msg.textContent = L("Pick at least one GPU.", "GPU를 하나 이상 고르세요."); return; }
+  const r = DB_ROWS.find(x => x.id === id); if (!r) return;
+  const want = [...document.querySelectorAll(`[data-as-gpus="${id}"] input:checked`)].map(i => +i.value);
+  const fail = t => { msg.className = "form-msg err"; msg.textContent = t; };
+  if (!want.length) return fail(L("Pick at least one GPU.", "GPU를 하나 이상 고르세요."));
+  const plan = planGpuChange(r, want);
+  if (plan.error) return fail(plan.error);
+  if (plan.changes.length > 1 && !confirm(L("Swap GPUs?", "GPU를 맞바꿀까요?") + "\n\n" +
+      plan.changes.map(c => `${c.user}: ${gpuIdLabel(c.from)} → ${gpuIdLabel(c.gpu_ids)}`).join("\n"))) return;
   btn.disabled = true;
-  const { error } = await sb.rpc("admin_change_gpus", { p_id: id, p_gpu_ids: gpus });
+  const { error } = await sb.rpc("admin_set_gpus", { p_changes: plan.changes.map(c => ({ id: c.id, gpu_ids: c.gpu_ids })) });
   btn.disabled = false;
-  if (error) { msg.className = "form-msg err"; msg.textContent = error.message || L("Could not change.", "바꾸지 못했습니다."); return; }
+  if (error) return fail(error.message || L("Could not change.", "바꾸지 못했습니다."));
   AS_EDIT = null;
   await loadReservations();
 }
