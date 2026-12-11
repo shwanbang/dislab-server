@@ -454,6 +454,10 @@ html[lang="ko"] [data-lang="en"], html:not([lang="ko"]) [data-lang="ko"] { displ
 .as-actions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding-bottom: 10px; }
 .as-actions .form-msg { margin: 0; }
 .as-list .ad-table td { white-space: nowrap; }
+.pn-grid { grid-template-columns: 1fr 120px 2fr; }
+@media (max-width: 860px) { .pn-grid { grid-template-columns: 1fr 1fr; } .pn-reason { grid-column: 1 / -1; } }
+.pn-total { color: var(--soft); font-size: .74rem; }
+.as-list .ad-table td.pn-why { white-space: normal; min-width: 180px; }
 .pick-box { margin: 4px 0 12px; display: flex; flex-direction: column; gap: 8px; }
 .pick-on { display: inline-flex; align-items: center; gap: 6px; font-size: .84rem; color: var(--text); cursor: pointer; }
 .pick-on input { appearance: auto; -webkit-appearance: checkbox; width: 15px; height: 15px; padding: 0; accent-color: var(--accent); }
@@ -1235,6 +1239,22 @@ footer {
         <small class="ad-sub" data-ko="서버가 1분마다 보내는 GPU 상태의 평균입니다. 서버가 꺼져 있던 시간은 빠집니다. 사용 중 = nvidia-smi에 프로세스가 있던 시간 비율.">Averages of the GPU status the servers send every minute. Time a server was off is left out. Busy = share of time a process was on the GPU.</small>
       </div>
       <div class="st-table-wrap" id="guTable"></div>
+    </div>
+
+    <div class="card ad-assign" id="pnCard" hidden>
+      <div class="st-board-head"><h2><i class="fa-solid fa-triangle-exclamation"></i> <span data-ko="페널티">Penalties</span> <small class="st-count" data-ko="사유는 Statistics에 모두에게 보입니다">The reason is shown to everyone in Statistics</small></h2></div>
+      <form id="pnForm" class="as-form">
+        <div class="as-grid pn-grid">
+          <div class="field"><label for="pnUser" data-ko="사용자">User</label><select id="pnUser"><option value="">Select a user</option></select></div>
+          <div class="field"><label for="pnPoints" data-ko="점수">Points</label><input id="pnPoints" type="number" min="1" max="100" step="1" value="1" inputmode="numeric"></div>
+          <div class="field pn-reason"><label for="pnReason" data-ko="사유">Reason</label><input id="pnReason" type="text" maxlength="300" placeholder="e.g. Used GPUs without a reservation" data-ko-ph="예: 예약 없이 GPU 사용"></div>
+        </div>
+        <div class="as-actions">
+          <span class="form-msg" id="pnMsg" role="status"></span>
+          <button class="text-btn strong" type="submit" id="pnSubmit"><i class="fa-solid fa-plus"></i> <span data-ko="페널티 주기">Give penalty</span></button>
+        </div>
+      </form>
+      <div class="as-list" id="pnList"></div>
     </div>
 
     <div class="card st-board">
@@ -2020,7 +2040,7 @@ function setLang(next) {
   applyLang();
   fillReportServers();
   renderAuth(); renderReports(); loadSlots();
-  if (IS_ADMIN) { renderAdmin(); renderAssign(); renderGpuUsage(); }
+  if (IS_ADMIN) { renderAdmin(); renderAssign(); renderGpuUsage(); renderPenaltiesAdmin(); }
   else if (currentView() === "admin") loadAdmin();
 }
 
@@ -2627,6 +2647,7 @@ function setupAuthUI() {
   $("#langBtn").addEventListener("click", () => setLang(lang === "ko" ? "en" : "ko"));
   setupAdminUI();
   setupAssignForm();
+  setupPenaltyForm();
   $("#gdClose").addEventListener("click", () => $("#gpuDialog").close());
   $("#gpuDialog").addEventListener("click", e => { if (e.target === $("#gpuDialog")) $("#gpuDialog").close(); });
 }
@@ -2672,6 +2693,7 @@ async function loadAdmin() {
   const box = $("#adTable");
   $(".ad-assign").hidden = !(sb && user && IS_ADMIN);
   $("#guCard").hidden = !(sb && user && IS_ADMIN);
+  $("#pnCard").hidden = !(sb && user && IS_ADMIN);
   if (!sb || !user || !IS_ADMIN) {
     AD.rows = null;
     box.innerHTML = `<div class="st-empty">${user ? L("Admins only.", "관리자만 볼 수 있습니다.") : L("Log in with an admin account to use this page.", "관리자 계정으로 로그인하세요.")}</div>`;
@@ -2685,6 +2707,69 @@ async function loadAdmin() {
   AD.rows = error ? [] : (data || []);
   renderAdmin();
   renderAssign();
+  loadPenaltiesAdmin();
+}
+
+// ---------- 페널티 주기·지우기 (관리자만, supabase/admin_penalties.sql) ----------
+const PN = { rows: null, error: "" };
+async function loadPenaltiesAdmin() {
+  if (!sb || !user || !IS_ADMIN) return;
+  const { data, error } = await sb.from("penalties").select("id,username,points,reason,created_at").order("created_at", { ascending: false });
+  PN.error = error ? (error.message || L("Could not load.", "불러오지 못했습니다.")) : "";
+  PN.rows = error ? [] : (data || []);
+  // Statistics의 페널티도 같이 갱신 (초기화 이후 것만)
+  if (!error && HIST_AT) { PENALTIES = PN.rows.filter(x => Date.parse(x.created_at) >= STATS_FROM); renderUsage(); }
+  renderPenaltiesAdmin();
+}
+function renderPenaltiesAdmin() {
+  if (!IS_ADMIN || !$("#pnForm")) return;
+  const sel = $("#pnUser"), keep = sel.value;
+  const names = (AD.rows || []).filter(r => !r.is_admin).map(r => r.username);
+  sel.innerHTML = `<option value="">${L("Select a user", "사용자 선택")}</option>` + names.map(n => `<option>${esc(n)}</option>`).join("");
+  sel.value = names.includes(keep) ? keep : "";
+  const rows = PN.rows || [];
+  const total = new Map();
+  rows.forEach(p => total.set(p.username, (total.get(p.username) || 0) + (p.points || 0)));
+  $("#pnList").innerHTML = PN.error ? `<div class="as-empty">${esc(PN.error)}</div>`
+    : !PN.rows ? `<div class="as-empty">${L("Loading…", "불러오는 중…")}</div>`
+    : rows.length ? `
+    <table class="ad-table">
+      <thead><tr><th>${L("Date (KST)", "날짜 (한국 시간)")}</th><th>${L("User", "사용자")}</th><th class="num">${L("Points", "점수")}</th><th>${L("Reason", "사유")}</th><th></th></tr></thead>
+      <tbody>${rows.map(p => `<tr>
+        <td>${esc(kstStamp(p.created_at))}</td>
+        <td><span class="ad-user">${userDot(p.username)}${esc(p.username)}</span> <small class="pn-total">${L(`total ${total.get(p.username)}`, `누적 ${total.get(p.username)}`)}</small></td>
+        <td class="num">${p.points}</td>
+        <td class="pn-why">${esc(p.reason || "–")}</td>
+        <td><button class="sr-btn" type="button" data-pn-del="${p.id}">${L("Delete", "삭제")}</button></td>
+      </tr>`).join("")}</tbody>
+    </table>` : `<div class="as-empty">${L("No penalties yet.", "아직 페널티가 없습니다.")}</div>`;
+}
+function setupPenaltyForm() {
+  $("#pnForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const msg = $("#pnMsg"); msg.className = "form-msg";
+    const who = $("#pnUser").value, pts = Number($("#pnPoints").value), why = $("#pnReason").value.trim();
+    const err = !who ? L("Pick a user.", "사용자를 고르세요.") : !(Number.isInteger(pts) && pts >= 1 && pts <= 100) ? L("Points must be 1–100.", "점수는 1~100입니다.") : "";
+    if (err) { msg.className = "form-msg err"; msg.textContent = err; return; }
+    if (!confirm(L(`Give ${who} ${pts} penalty point(s)?`, `${who}에게 페널티 ${pts}점을 줄까요?`) + (why ? `\n${why}` : ""))) return;
+    $("#pnSubmit").disabled = true;
+    const { error } = await sb.rpc("admin_add_penalty", { p_username: who, p_points: pts, p_reason: why });
+    $("#pnSubmit").disabled = false;
+    if (error) { msg.className = "form-msg err"; msg.textContent = error.message || L("Could not save.", "저장하지 못했습니다."); return; }
+    msg.className = "form-msg ok"; msg.textContent = L(`Gave ${who} ${pts} point(s).`, `${who}에게 페널티 ${pts}점을 줬습니다.`);
+    $("#pnReason").value = ""; $("#pnPoints").value = 1;
+    await loadPenaltiesAdmin();
+  });
+  $("#pnList").addEventListener("click", async e => {
+    const b = e.target.closest("[data-pn-del]"); if (!b) return;
+    const p = (PN.rows || []).find(x => x.id === +b.dataset.pnDel);
+    if (!confirm(L(`Delete this penalty${p ? ` (${p.username}, ${p.points} pt)` : ""}? This can't be undone.`, `이 페널티를 삭제할까요${p ? ` (${p.username}, ${p.points}점)` : ""}? 되돌릴 수 없습니다.`))) return;
+    b.disabled = true;
+    const { error } = await sb.rpc("admin_delete_penalty", { p_id: +b.dataset.pnDel });
+    b.disabled = false;
+    if (error) { alert(error.message); return; }
+    await loadPenaltiesAdmin();
+  });
 }
 
 // ---------- GPU 사용 통계 (관리자만, supabase/gpu_usage_stats.sql) ----------
